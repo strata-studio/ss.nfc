@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello from Strata</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fafafa;
+      color: #111111;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border: 1.5px solid #111111;
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    .logo {
+      display: block;
+      max-width: 120px;
+      max-height: 80px;
+      width: auto;
+      height: auto;
+      margin: 0 auto 22px;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .intro {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #333333;
+      margin-bottom: 28px;
+    }
+
+    .like-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .like-btn {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      padding: 14px;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.5;
+      transition: transform 0.18s ease, opacity 0.2s ease, border-width 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .like-btn:hover {
+      opacity: 0.85;
+    }
+
+    .like-btn.liked {
+      opacity: 1;
+      border-width: 2px;
+    }
+
+    .like-btn.pop {
+      animation: pop 0.35s ease;
+    }
+
+    .like-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid #111111;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pulse-ring.active {
+      animation: ringExpand 0.55s ease-out forwards;
+    }
+
+    .reaction-text {
+      min-height: 28px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #777777;
+      transition: color 0.2s ease;
+    }
+
+    .reaction-text.thank-you {
+      font-size: 20px;
+      color: #111111;
+      text-transform: none;
+      letter-spacing: -0.01em;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.16) rotate(-6deg); }
+      75%  { transform: scale(0.95) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes ringExpand {
+      0%   { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="images/logo.jpg" alt="Strata Logo" class="logo" />
+
+    <h1 id="greeting">Hello!</h1>
+    <p class="intro">
+      My name is Strata.<br />
+      Happy to see you here, please like me.
+    </p>
+
+    <div class="like-wrap">
+      <span class="pulse-ring" id="pulseRing"></span>
+      <button type="button" class="like-btn" id="likeBtn" aria-label="Like Strata">
+        <img src="images/like.png" alt="Like" />
+      </button>
+    </div>
+
+    <div class="reaction-text" id="reactionText">Tap to like</div>
+  </main>
+
+  <script>
+    // Optional: greets by name if you share a link ending with ?name=Alex
+    const params = new URLSearchParams(window.location.search);
+    const customerName = params.get("name")?.trim();
+    const greetingEl = document.getElementById("greeting");
+
+    if (customerName) {
+      greetingEl.textContent = `Hello, ${customerName}!`;
+      document.title = `Hello, ${customerName}`;
+    }
+
+    const likeBtn = document.getElementById("likeBtn");
+    const pulseRing = document.getElementById("pulseRing");
+    const reactionText = document.getElementById("reactionText");
+
+    likeBtn.addEventListener("click", () => {
+      likeBtn.classList.add("liked");
+
+      // Re-trigger pop and pulse animations on every tap
+      likeBtn.classList.remove("pop");
+      pulseRing.classList.remove("active");
+      void likeBtn.offsetWidth;
+      likeBtn.classList.add("pop");
+      pulseRing.classList.add("active");
+
+      reactionText.textContent = "Thank you!";
+      reactionText.classList.add("thank-you");
+    });
+  </script>
+</body>
+</html>
