@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strata — Customization Guide</title>
+  <link rel="icon" type="image/png" href="./assets/brand/favicon.png" />
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body>
+
+  <!-- Sticky Header + Progress Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-id">
+          <img id="brandLogo" class="brand-logo" alt="Brand Logo" />
+          <div id="brandFallback" class="brand-fallback" style="display:none;">S</div>
+          <span id="brandName" class="brand-name">STRATA</span>
+        </div>
+        <button id="themeToggle" class="theme-btn" type="button">Dark Mode</button>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <nav id="stepPills" class="step-pills" aria-label="Jump to step"></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero Intro -->
+    <section class="hero">
+      <span id="heroBadge" class="hero-tag"></span>
+      <h1 id="heroTitle"></h1>
+      <p id="heroSubtitle"></p>
+      <div id="overviewVideoMount"></div>
+    </section>
+
+    <!-- 10 Steps Render Here -->
+    <section id="stepsMount" class="steps-list"></section>
+
+    <!-- Support Footer -->
+    <footer class="footer">
+      <p id="supportHeading"></p>
+      <div id="supportLinks" class="help-links"></div>
+    </footer>
+  </main>
+
+  <!-- Photo Zoom Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <button id="lightboxClose" class="lightbox-close" aria-label="Close zoom">&times;</button>
+    <img id="lightboxImg" alt="Zoomed step photo" />
+  </div>
+
+  <!-- Load Your Content First, Then Render -->
+  <script src="./content.js"></script>
+  <script>
+    (function () {
+      const esc = (str) =>
+        String(str || "").replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+
+      // 1. Theme Setup
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      function applyTheme(mode) {
+        root.setAttribute("data-theme", mode);
+        themeBtn.textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
+      }
+      applyTheme(SITE_CONFIG.defaultTheme || "light");
+      themeBtn.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+
+      // 2. Brand & Hero Setup
+      document.title = `${SITE_CONFIG.brandName} — ${SITE_CONFIG.pageTitle}`;
+      document.getElementById("brandName").textContent = SITE_CONFIG.brandName;
+      document.getElementById("heroBadge").textContent = SITE_CONFIG.badgeText;
+      document.getElementById("heroTitle").textContent = SITE_CONFIG.pageTitle;
+      document.getElementById("heroSubtitle").textContent = SITE_CONFIG.pageSubtitle;
+
+      const logoEl = document.getElementById("brandLogo");
+      const fallbackEl = document.getElementById("brandFallback");
+      if (SITE_CONFIG.logoPath) {
+        logoEl.src = SITE_CONFIG.logoPath;
+        logoEl.onerror = () => {
+          logoEl.style.display = "none";
+          fallbackEl.style.display = "grid";
+          fallbackEl.textContent = (SITE_CONFIG.brandName || "S")[0];
+        };
+      } else {
+        logoEl.style.display = "none";
+        fallbackEl.style.display = "grid";
+      }
+
+      // 3. YouTube Video Card Builder (Lazy Facade -> Inline Embed)
+      function buildVideoHTML(videoId, label) {
+        if (!videoId) return "";
+        const safeId = encodeURIComponent(videoId.trim());
+        const thumb = `https://i.ytimg.com/vi/${safeId}/hqdefault.jpg`;
+        const watchUrl = `https://www.youtube.com/watch?v=${safeId}`;
+        return `
+          <div class="video-wrap">
+            <div class="video-stage" data-yt-id="${safeId}" role="button" tabindex="0" aria-label="Play video inline">
+              <img src="${thumb}" alt="Video thumbnail" loading="lazy" />
+              <div class="play-btn"></div>
+            </div>
+            <div class="video-bar">
+              <span>${esc(label || "Tap to play video here")}</span>
+              <a class="yt-link" href="${watchUrl}" target="_blank" rel="noopener">YouTube &#8599;</a>
+            </div>
+          </div>
+        `;
+      }
+
+      if (SITE_CONFIG.overviewVideoId) {
+        document.getElementById("overviewVideoMount").innerHTML =
+          buildVideoHTML(SITE_CONFIG.overviewVideoId, SITE_CONFIG.overviewVideoLabel);
+      }
+
+      // 4. Render All Steps & Quick Jump Pills
+      const stepsMount = document.getElementById("stepsMount");
+      const pillsMount = document.getElementById("stepPills");
+
+      STEPS.forEach((step, index) => {
+        const num = index + 1;
+        const padded = String(num).padStart(2, "0");
+
+        // Top jump pill
+        const pill = document.createElement("a");
+        pill.className = "pill" + (index === 0 ? " active" : "");
+        pill.href = `#step-${num}`;
+        pill.dataset.step = num;
+        pill.textContent = num;
+        pillsMount.appendChild(pill);
+
+        // Step card
+        const card = document.createElement("article");
+        card.className = "card";
+        card.id = `step-${num}`;
+
+        const bulletsHTML = (step.bullets && step.bullets.length)
+          ? `<ul class="step-bullets">${step.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`
+          : "";
+
+        const tipHTML = step.tip
+          ? `<div class="step-tip"><strong>Tip:</strong> ${esc(step.tip)}</div>`
+          : "";
+
+        const photoHTML = step.image
+          ? `
+            <div class="photo-box" data-zoom="${esc(step.image)}">
+              <img src="${esc(step.image)}" alt="Step ${num}: ${esc(step.title)}" loading="lazy"
+                   onerror="this.parentElement.innerHTML='<div class=photo-placeholder>Upload image to:<br><strong>${esc(step.image)}</strong></div>'; this.parentElement.removeAttribute('data-zoom');" />
+              <span class="zoom-hint">Tap to zoom</span>
+            </div>
+          `
+          : "";
+
+        card.innerHTML = `
+          <div class="card-header">
+            <span class="step-badge">STEP ${padded}</span>
+            <h2 class="step-title">${esc(step.title)}</h2>
+          </div>
+          ${photoHTML}
+          <p class="step-desc">${esc(step.description)}</p>
+          ${bulletsHTML}
+          ${tipHTML}
+          ${buildVideoHTML(step.youtubeId, "Watch step video")}
+        `;
+        stepsMount.appendChild(card);
+      });
+
+      // 5. Render Footer Support Links
+      document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading;
+      document.getElementById("supportLinks").innerHTML = (SITE_CONFIG.supportLinks || [])
+        .map((item) => `<a class="help-btn" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a>`)
+        .join("");
+
+      // 6. Activate Inline YouTube Player on Tap
+      document.addEventListener("click", (e) => {
+        const stage = e.target.closest(".video-stage");
+        if (stage && stage.dataset.ytId) {
+          const id = stage.dataset.ytId;
+          stage.innerHTML = `
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0"
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen>
+            </iframe>
+          `;
+          stage.removeAttribute("data-yt-id");
+          return;
+        }
+
+        // Photo Lightbox Open
+        const photoBox = e.target.closest(".photo-box[data-zoom]");
+        if (photoBox) {
+          const lb = document.getElementById("lightbox");
+          document.getElementById("lightboxImg").src = photoBox.dataset.zoom;
+          lb.classList.add("open");
+        }
+      });
+
+      // Lightbox Close
+      const lb = document.getElementById("lightbox");
+      document.getElementById("lightboxClose").addEventListener("click", () => lb.classList.remove("open"));
+      lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+
+      // 7. Scroll Progress & Active Step Pill Highlighter
+      const progressFill = document.getElementById("progressFill");
+      const pills = Array.from(document.querySelectorAll(".pill"));
+      const cards = Array.from(document.querySelectorAll(".card"));
+
+      window.addEventListener("scroll", () => {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
+        progressFill.style.width = pct + "%";
+
+        let activeIndex = 0;
+        cards.forEach((card, i) => {
+          if (card.getBoundingClientRect().top <= 160) activeIndex = i;
+        });
+        pills.forEach((p, i) => p.classList.toggle("active", i === activeIndex));
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
