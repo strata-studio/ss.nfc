@@ -11,13 +11,13 @@ const SITE_CONFIG = {
   defaultTheme: "dark", // "light" or "dark"
   badgeText: "",
   pageTitle: "NFC Customization Guide",
-  pageSubtitle: "Follow these quick steps to assemble and personalize your piece.",
+  pageSubtitle: "Follow these quick steps to customize your piece",
 
   // Optional full walkthrough video shown above Step 1 (set "" to hide)
-  overviewVideoId: "ABC",
+  overviewVideoId: "",
   overviewVideoLabel: "Watch Full Walkthrough",
 
-  // Help / Support Footer
+  // Help / Support Footer (Hide This Entire Section)
   supportHeading: "Need help customizing your piece?",
   supportLinks: [
     { label: "WhatsApp Support", url: "https://wa.me/910000000000" },
@@ -26,102 +26,80 @@ const SITE_CONFIG = {
 };
 
 const STEPS = [
-  {
-    title: "Application Installation",
-    description: "Lay out every 3D-printed piece and accessory on a clean, flat surface before starting.",
-    bullets: [
-      "Verify all printed parts and connectors are included",
-      "Keep small pieces away from edges"
+{
+    title: "NFC Application",
+    description: "Download the NFC Tools app from Google Play to get started.",
+    image: "./assets/steps/image_1.jpeg",
+    links: [
+      {
+        label: "Install NFC Tools on Google Play ↗",
+        url: "https://play.google.com/store/apps/details?id=com.wakdev.wdnfc"
+      }
     ],
-    tip: "Good lighting makes spotting alignment notches much easier.",
-    image: "./assets/steps/step-01.webp",
-    youtubeId: "dQw4w9WgXcQ" // Replace with your 11-character YouTube video ID
-  },
-  {
-    title: "Clean & Prep the Surfaces",
-    description: "Wipe down the main body gently with a dry microfiber cloth to remove any packing dust.",
+    listHeading: "After installing:",
+    ordered: true, // true = numbered (1, 2, 3), false = bullet points
     bullets: [
-      "Avoid harsh chemical cleaners or hot water",
-      "Keep away from direct heat above 55°C"
+      "Turn on NFC on your phone.",
+      "Open the NFC Tools app.",
+      "Approach your tag to be read in the app."
     ],
-    tip: "",
-    image: "./assets/steps/step-02.webp",
+    tip: "You can check on Google whether your phone supports NFC. If you need any assistance, feel free to reach out to us :)",
     youtubeId: ""
   },
   {
-    title: "Test-Fit Before Locking",
-    description: "Do a dry fit of your modular attachments so you know the exact orientation you want.",
+    title: "NFC Tag Setup",
+    description: "Select the Write option on top and Select Add a record option.",
     bullets: [
-      "Match the guide arrows on the back of each piece",
-      "Check symmetry from the front angle"
-    ],
-    tip: "Never force a tight joint—rotate 180° and recheck alignment first.",
-    image: "./assets/steps/step-03.webp",
-    youtubeId: ""
-  },
-  {
-    title: "Attach the Base Frame",
-    description: "Slide the base connector into the lower channel until you feel a soft click.",
-    bullets: [],
-    tip: "",
-    image: "./assets/steps/step-04.webp",
-    youtubeId: ""
-  },
-  {
-    title: "Insert Your Custom Accent Piece",
-    description: "Place your chosen color insert or nameplate into the front recess.",
-    bullets: [
-      "Press evenly on both corners",
-      "Confirm it sits flush with the outer edge"
+      "",
+      ""
     ],
     tip: "",
-    image: "./assets/steps/step-05.webp",
-    youtubeId: "dQw4w9WgXcQ" // Example second step video
-  },
-  {
-    title: "Align the Secondary Layer",
-    description: "Position the second layer onto the alignment pins and press straight down.",
-    bullets: [],
-    tip: "",
-    image: "./assets/steps/step-06.webp",
+    image: "./assets/steps/image_2.jpeg",
     youtubeId: ""
   },
   {
-    title: "Secure the Fasteners",
-    description: "Snap or twist the locking clips into place to hold all layers firmly together.",
+    title: "Category",
+    description: "Choose any category you prefer to customize your tag.",
     bullets: [
-      "Tighten only until snug—do not over-torque",
-      "Give the assembly a gentle shake test"
+      "I'll choose the Social media Media categpry option to demonstrate the process.",
+      ""
     ],
     tip: "",
-    image: "./assets/steps/step-07.webp",
+    image: "./assets/steps/image_3.jpeg",
     youtubeId: ""
   },
   {
-    title: "Add Personal Finishing Touches",
-    description: "Swap optional toppers, charms, or grip pads depending on how you plan to display it.",
-    bullets: [],
-    tip: "",
-    image: "./assets/steps/step-08.webp",
-    youtubeId: ""
-  },
-  {
-    title: "Check Balance & Function",
-    description: "Set the finished piece on its final surface and test any moving or modular parts.",
-    bullets: [],
-    tip: "",
-    image: "./assets/steps/step-09.webp",
-    youtubeId: ""
-  },
-  {
-    title: "Care & Display",
-    description: "Your customized Strata piece is ready! Keep it indoors away from car dashboards or direct hot sunlight.",
+    title: "Instagram Setup",
+    description: "I've selected the Instagram option udner the Social Media categpry to demonstrate the process.",
     bullets: [
-      "Dust occasionally with a soft brush or cloth",
-      "Tap this NFC tag anytime to revisit the guide"
+       "You can choose any option based on your preference.",
+       "Proceed accordingly to customize your tag.",
+       "Enter your username without the \"@\" symbol.",
+       "You will see the Instagram entry added under the Write options.",
+       "Make sure the task data is within the 132-byte limit.",
     ],
-    tip: "Tag us on Instagram—we love featuring custom customer builds.",
-    image: "./assets/steps/step-10.webp",
+    tip: "",
+    image: [
+       "./assets/steps/image_4.jpeg",
+       "./assets/steps/image_5.jpeg",
+       "./assets/steps/image_6.jpeg",
+    ],
     youtubeId: ""
-  }
+  },
+  {
+    title: "NFC Write",
+    description: "Write your selected information to the NFC tag",
+    bullets: [
+      "Select Write.",
+      "Hold your phone near the NFC tag."
+       "Tap Approach when prompted.",
+       "A confirmation will appear once the tag is successfully written.",
+    ],
+    tip: "",
+    image: [
+       "./assets/steps/image_7.jpeg",
+       "./assets/steps/image_8.jpeg",
+    ],
+    youtubeId: "" // Example second step video
+  },
 ];
