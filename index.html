@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Strata — Customization Guide</title>
-  <link rel="icon" type="image/png" href="./assets/brand/favicon.png" />
+  <title>STRATA — NFC Customization Guide</title>
+  <link rel="icon" type="image/jpeg" href="./assets/brand/logo.jpg" />
   <link rel="stylesheet" href="./theme.css" />
 </head>
 <body>
+
+  <!-- Subtle Background Logo Watermark -->
+  <div id="bgWatermark" class="bg-watermark" aria-hidden="true"></div>
 
   <!-- Sticky Header + Progress Bar -->
   <header class="topbar">
@@ -18,7 +21,7 @@
           <div id="brandFallback" class="brand-fallback" style="display:none;">S</div>
           <span id="brandName" class="brand-name">STRATA</span>
         </div>
-        <button id="themeToggle" class="theme-btn" type="button">Dark Mode</button>
+        <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
       </div>
       <div class="progress-track">
         <div id="progressFill" class="progress-fill"></div>
@@ -36,11 +39,11 @@
       <div id="overviewVideoMount"></div>
     </section>
 
-    <!-- 10 Steps Render Here -->
+    <!-- Steps Render Here -->
     <section id="stepsMount" class="steps-list"></section>
 
-    <!-- Support Footer -->
-    <footer class="footer">
+    <!-- Optional Support Footer -->
+    <footer id="supportFooter" class="footer">
       <p id="supportHeading"></p>
       <div id="supportLinks" class="help-links"></div>
     </footer>
@@ -52,7 +55,7 @@
     <img id="lightboxImg" alt="Zoomed step photo" />
   </div>
 
-  <!-- Load Your Content First, Then Render -->
+  <!-- Load Content First, Then Render -->
   <script src="./content.js"></script>
   <script>
     (function () {
@@ -68,18 +71,24 @@
         root.setAttribute("data-theme", mode);
         themeBtn.textContent = mode === "dark" ? "Light Mode" : "Dark Mode";
       }
-      applyTheme(SITE_CONFIG.defaultTheme || "light");
+      applyTheme(SITE_CONFIG.defaultTheme || "dark");
       themeBtn.addEventListener("click", () => {
         const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
         applyTheme(next);
       });
 
-      // 2. Brand & Hero Setup
+      // 2. Brand, Watermark & Hero Setup
       document.title = `${SITE_CONFIG.brandName} — ${SITE_CONFIG.pageTitle}`;
       document.getElementById("brandName").textContent = SITE_CONFIG.brandName;
-      document.getElementById("heroBadge").textContent = SITE_CONFIG.badgeText;
       document.getElementById("heroTitle").textContent = SITE_CONFIG.pageTitle;
       document.getElementById("heroSubtitle").textContent = SITE_CONFIG.pageSubtitle;
+
+      const badgeEl = document.getElementById("heroBadge");
+      if (SITE_CONFIG.badgeText && SITE_CONFIG.badgeText.trim()) {
+        badgeEl.textContent = SITE_CONFIG.badgeText;
+      } else {
+        badgeEl.style.display = "none";
+      }
 
       const logoEl = document.getElementById("brandLogo");
       const fallbackEl = document.getElementById("brandFallback");
@@ -90,12 +99,17 @@
           fallbackEl.style.display = "grid";
           fallbackEl.textContent = (SITE_CONFIG.brandName || "S")[0];
         };
+
+        if (SITE_CONFIG.showWatermark !== false) {
+          document.getElementById("bgWatermark").innerHTML =
+            `<img src="${esc(SITE_CONFIG.logoPath)}" alt="" onerror="this.style.display='none'" />`;
+        }
       } else {
         logoEl.style.display = "none";
         fallbackEl.style.display = "grid";
       }
 
-      // 3. YouTube Video Card Builder (Lazy Facade -> Inline Embed)
+      // 3. YouTube Video Card Builder
       function buildVideoHTML(videoId, label) {
         if (!videoId) return "";
         const safeId = encodeURIComponent(videoId.trim());
@@ -120,7 +134,7 @@
           buildVideoHTML(SITE_CONFIG.overviewVideoId, SITE_CONFIG.overviewVideoLabel);
       }
 
-      // 4. Render All Steps & Quick Jump Pills
+      // 4. Render All Steps (Visual Order: Header -> Desc -> Links -> List -> Tip -> Video -> Images)
       const stepsMount = document.getElementById("stepsMount");
       const pillsMount = document.getElementById("stepPills");
 
@@ -128,7 +142,6 @@
         const num = index + 1;
         const padded = String(num).padStart(2, "0");
 
-        // Top jump pill
         const pill = document.createElement("a");
         pill.className = "pill" + (index === 0 ? " active" : "");
         pill.href = `#step-${num}`;
@@ -136,27 +149,50 @@
         pill.textContent = num;
         pillsMount.appendChild(pill);
 
-        // Step card
         const card = document.createElement("article");
         card.className = "card";
         card.id = `step-${num}`;
 
-        const bulletsHTML = (step.bullets && step.bullets.length)
-          ? `<ul class="step-bullets">${step.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>`
+        const descHTML = step.description
+          ? `<p class="step-desc">${esc(step.description)}</p>`
+          : "";
+
+        const linksHTML = (step.links && step.links.length)
+          ? `<div class="step-links">${step.links.map((item) =>
+              `<a class="step-link-btn" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a>`
+            ).join("")}</div>`
+          : "";
+
+        const listHeadingHTML = step.listHeading
+          ? `<p class="step-list-heading">${esc(step.listHeading)}</p>`
+          : "";
+
+        const cleanBullets = (step.bullets || []).filter((b) => b && b.trim() !== "");
+        const listTag = step.ordered ? "ol" : "ul";
+        const listClass = step.ordered ? "step-ordered" : "step-bullets";
+        const listHTML = cleanBullets.length
+          ? `<${listTag} class="${listClass}">${cleanBullets.map((b) => `<li>${esc(b)}</li>`).join("")}</${listTag}>`
           : "";
 
         const tipHTML = step.tip
           ? `<div class="step-tip"><strong>Tip:</strong> ${esc(step.tip)}</div>`
           : "";
 
-        const photoHTML = step.image
-          ? `
-            <div class="photo-box" data-zoom="${esc(step.image)}">
-              <img src="${esc(step.image)}" alt="Step ${num}: ${esc(step.title)}" loading="lazy"
-                   onerror="this.parentElement.innerHTML='<div class=photo-placeholder>Upload image to:<br><strong>${esc(step.image)}</strong></div>'; this.parentElement.removeAttribute('data-zoom');" />
-              <span class="zoom-hint">Tap to zoom</span>
-            </div>
-          `
+        // Accepts either images: [...] or image: "..." / [...]
+        const rawImages = step.images !== undefined ? step.images : step.image;
+        const imageList = (Array.isArray(rawImages) ? rawImages : (rawImages ? [rawImages] : []))
+          .filter((src) => src && src.trim() !== "");
+
+        const photosHTML = imageList.length
+          ? `<div class="photo-grid ${imageList.length > 1 ? "multi" : ""}">
+              ${imageList.map((src, i) => `
+                <div class="photo-box" data-zoom="${esc(src)}">
+                  <img src="${esc(src)}" alt="Step ${num} photo ${i + 1}: ${esc(step.title)}" loading="lazy"
+                       onerror="this.parentElement.innerHTML='<div class=photo-placeholder>Upload image to:<br><strong>${esc(src)}</strong></div>'; this.parentElement.removeAttribute('data-zoom');" />
+                  <span class="zoom-hint">Tap to zoom</span>
+                </div>
+              `).join("")}
+            </div>`
           : "";
 
         card.innerHTML = `
@@ -164,22 +200,29 @@
             <span class="step-badge">STEP ${padded}</span>
             <h2 class="step-title">${esc(step.title)}</h2>
           </div>
-          ${photoHTML}
-          <p class="step-desc">${esc(step.description)}</p>
-          ${bulletsHTML}
+          ${descHTML}
+          ${linksHTML}
+          ${listHeadingHTML}
+          ${listHTML}
           ${tipHTML}
           ${buildVideoHTML(step.youtubeId, "Watch step video")}
+          ${photosHTML}
         `;
         stepsMount.appendChild(card);
       });
 
-      // 5. Render Footer Support Links
-      document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading;
-      document.getElementById("supportLinks").innerHTML = (SITE_CONFIG.supportLinks || [])
-        .map((item) => `<a class="help-btn" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a>`)
-        .join("");
+      // 5. Render or Hide Footer Support Section
+      const footerEl = document.getElementById("supportFooter");
+      if (SITE_CONFIG.showSupportFooter && SITE_CONFIG.supportLinks && SITE_CONFIG.supportLinks.length) {
+        document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading;
+        document.getElementById("supportLinks").innerHTML = SITE_CONFIG.supportLinks
+          .map((item) => `<a class="help-btn" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a>`)
+          .join("");
+      } else {
+        footerEl.style.display = "none";
+      }
 
-      // 6. Activate Inline YouTube Player on Tap
+      // 6. Activate Inline YouTube Player & Photo Zoom Lightbox
       document.addEventListener("click", (e) => {
         const stage = e.target.closest(".video-stage");
         if (stage && stage.dataset.ytId) {
@@ -197,7 +240,6 @@
           return;
         }
 
-        // Photo Lightbox Open
         const photoBox = e.target.closest(".photo-box[data-zoom]");
         if (photoBox) {
           const lb = document.getElementById("lightbox");
@@ -206,7 +248,6 @@
         }
       });
 
-      // Lightbox Close
       const lb = document.getElementById("lightbox");
       document.getElementById("lightboxClose").addEventListener("click", () => lb.classList.remove("open"));
       lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
