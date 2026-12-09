@@ -16,36 +16,42 @@
   --size-body: 15px;           /* Instructions text */
   --size-small: 13px;
 
-  /* Photo & Video Sizing */
-  --photo-aspect: 4 / 3;       /* Try 16 / 9, 4 / 3, or 1 / 1 */
+  /* Photo, Logo & Watermark Sizing */
   --photo-radius: 12px;
+  --multi-photo-cols: 2;       /* 2 = side-by-side grid, 1 = stacked */
   --logo-height: 32px;
+  --watermark-opacity: 0.12;   /* Subtle 10%–20% range: try 0.10 to 0.20 */
+  --watermark-size: 280px;     /* Width of the background logo watermark */
 
   /* Light Theme Colors (Monochrome Strata Palette) */
   --bg: #f6f6f6;
-  --surface: #ffffff;
+  --surface: rgba(255, 255, 255, 0.90);
+  --surface-solid: #ffffff;
   --surface-alt: #f0f0f0;
   --text: #111111;
   --text-muted: #555555;
   --border: #e4e4e4;
   --accent: #111111;
   --accent-text: #ffffff;
+  --watermark-blend: multiply;
 }
 
-/* Optional Dark Theme */
+/* Dark Theme */
 [data-theme="dark"] {
   --bg: #0c0c0c;
-  --surface: #171717;
+  --surface: rgba(23, 23, 23, 0.88);
+  --surface-solid: #171717;
   --surface-alt: #222222;
   --text: #f5f5f5;
   --text-muted: #a3a3a3;
   --border: #2b2b2b;
   --accent: #ffffff;
   --accent-text: #0c0c0c;
+  --watermark-blend: screen;   /* Hides black JPEG edges cleanly on dark bg */
 }
 
 /* =========================================================
-   CORE STYLES (No need to edit unless changing layout)
+   CORE STYLES
    ========================================================= */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -58,6 +64,34 @@ body {
   font-size: var(--size-body);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Subtle Centered Background Logo Watermark */
+.bg-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bg-watermark img {
+  width: min(var(--watermark-size), 72vw);
+  height: auto;
+  opacity: var(--watermark-opacity);
+  mix-blend-mode: var(--watermark-blend);
+  user-select: none;
+}
+
+.topbar,
+.wrap {
+  position: relative;
+  z-index: 1;
 }
 
 .wrap {
@@ -71,7 +105,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--surface);
+  background: var(--surface-solid);
   border-bottom: 1px solid var(--border);
 }
 
@@ -99,6 +133,7 @@ body {
   width: auto;
   object-fit: contain;
   display: block;
+  border-radius: 6px;
 }
 
 .brand-fallback {
@@ -163,7 +198,7 @@ body {
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-solid);
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
@@ -217,6 +252,8 @@ body {
 
 .card {
   background: var(--surface);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
   padding: var(--card-padding);
@@ -246,61 +283,49 @@ body {
   font-weight: 700;
 }
 
-/* Photo Container */
-.photo-box {
-  position: relative;
-  width: 100%;
-  aspect-ratio: var(--photo-aspect);
-  border-radius: var(--photo-radius);
-  overflow: hidden;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  margin-bottom: 14px;
-  cursor: zoom-in;
-}
-
-.photo-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.photo-placeholder {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 16px;
-  color: var(--text-muted);
-  font-size: var(--size-small);
-}
-
-.zoom-hint {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 6px;
-}
-
-/* Text, Bullets & Tip */
+/* Text, Buttons, Lists & Tip */
 .step-desc {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.step-bullets {
-  padding-left: 18px;
+.step-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.step-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-text);
+  text-decoration: none;
+  font-size: var(--size-small);
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
+.step-list-heading {
+  font-size: var(--size-small);
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.step-bullets,
+.step-ordered {
+  padding-left: 20px;
   margin-bottom: 12px;
   color: var(--text-muted);
 }
 
-.step-bullets li { margin-bottom: 5px; }
+.step-bullets li,
+.step-ordered li {
+  margin-bottom: 5px;
+}
 
 .step-tip {
   background: var(--surface-alt);
@@ -311,7 +336,58 @@ body {
   margin-bottom: 12px;
 }
 
-/* YouTube Player Card (Fast Thumbnail -> Inline Embed + YT Button) */
+/* Bottom Photo Grid (Supports 1 or Multiple Screenshots Without Cropping) */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.photo-grid.multi {
+  grid-template-columns: repeat(var(--multi-photo-cols), 1fr);
+}
+
+.photo-box {
+  position: relative;
+  width: 100%;
+  border-radius: var(--photo-radius);
+  overflow: hidden;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+}
+
+.photo-box img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.photo-placeholder {
+  width: 100%;
+  min-height: 140px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 16px;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+}
+
+.zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+/* YouTube Player Card */
 .video-wrap {
   margin-top: 12px;
   border: 1px solid var(--border);
@@ -381,11 +457,11 @@ body {
   padding: 5px 10px;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-solid);
   white-space: nowrap;
 }
 
-/* Footer */
+/* Footer (Hidden when showSupportFooter is false) */
 .footer {
   margin-top: 28px;
   padding: 20px;
@@ -424,7 +500,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.92);
   display: none;
   align-items: center;
   justify-content: center;
@@ -435,7 +511,7 @@ body {
 
 .lightbox img {
   max-width: 100%;
-  max-height: 85vh;
+  max-height: 88vh;
   border-radius: 10px;
 }
 
