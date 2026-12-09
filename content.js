@@ -1,7 +1,7 @@
 /* =========================================================
    STRATA NFC GUIDE CONTENT
    - Reorder any step by moving its { ... } block up or down.
-   - Leave youtubeId as "" if a step only needs a photo.
+   - Leave youtubeId as "" if a step only needs photos.
    - Always start local image paths with "./assets/..."
    ========================================================= */
 
@@ -13,11 +13,15 @@ const SITE_CONFIG = {
   pageTitle: "NFC Customization Guide",
   pageSubtitle: "Follow these quick steps to customize your piece",
 
+  // Optional subtle background watermark using your logo
+  showWatermark: true,
+
   // Optional full walkthrough video shown above Step 1 (set "" to hide)
   overviewVideoId: "",
   overviewVideoLabel: "Watch Full Walkthrough",
 
-  // Help / Support Footer (Hide This Entire Section)
+  // Help / Support Footer (set showSupportFooter to true to bring it back)
+  showSupportFooter: false,
   supportHeading: "Need help customizing your piece?",
   supportLinks: [
     { label: "WhatsApp Support", url: "https://wa.me/910000000000" },
@@ -26,10 +30,9 @@ const SITE_CONFIG = {
 };
 
 const STEPS = [
-{
+  {
     title: "NFC Application",
     description: "Download the NFC Tools app from Google Play to get started.",
-    image: "./assets/steps/image_1.jpeg",
     links: [
       {
         label: "Install NFC Tools on Google Play ↗",
@@ -44,62 +47,66 @@ const STEPS = [
       "Approach your tag to be read in the app."
     ],
     tip: "You can check on Google whether your phone supports NFC. If you need any assistance, feel free to reach out to us :)",
-    youtubeId: ""
+    youtubeId: "",
+    images: [
+      "./assets/steps/image_1.jpeg"
+    ]
   },
   {
     title: "NFC Tag Setup",
-    description: "Select the Write option on top and Select Add a record option.",
-    bullets: [
-      "",
-      ""
-    ],
+    description: "Select the Write option at the top, then select Add a record.",
+    bullets: [],
     tip: "",
-    image: "./assets/steps/image_2.jpeg",
-    youtubeId: ""
+    youtubeId: "",
+    images: [
+      "./assets/steps/image_2.jpeg"
+    ]
   },
   {
     title: "Category",
     description: "Choose any category you prefer to customize your tag.",
     bullets: [
-      "I'll choose the Social media Media categpry option to demonstrate the process.",
-      ""
+      "I'll choose the Social Media category option to demonstrate the process."
     ],
     tip: "",
-    image: "./assets/steps/image_3.jpeg",
-    youtubeId: ""
+    youtubeId: "",
+    images: [
+      "./assets/steps/image_3.jpeg"
+    ]
   },
   {
     title: "Instagram Setup",
-    description: "I've selected the Instagram option udner the Social Media categpry to demonstrate the process.",
+    description: "I've selected the Instagram option under the Social Media category to demonstrate the process.",
     bullets: [
-       "You can choose any option based on your preference.",
-       "Proceed accordingly to customize your tag.",
-       "Enter your username without the \"@\" symbol.",
-       "You will see the Instagram entry added under the Write options.",
-       "Make sure the task data is within the 132-byte limit.",
+      "You can choose any option based on your preference.",
+      "Proceed accordingly to customize your tag.",
+      "Enter your username without the \"@\" symbol.",
+      "You will see the Instagram entry added under the Write options.",
+      "Make sure the task data is within the 132-byte limit."
     ],
     tip: "",
-    image: [
-       "./assets/steps/image_4.jpeg",
-       "./assets/steps/image_5.jpeg",
-       "./assets/steps/image_6.jpeg",
-    ],
-    youtubeId: ""
+    youtubeId: "",
+    images: [
+      "./assets/steps/image_4.jpeg",
+      "./assets/steps/image_5.jpeg",
+      "./assets/steps/image_6.jpeg"
+    ]
   },
   {
     title: "NFC Write",
-    description: "Write your selected information to the NFC tag",
+    description: "Write your selected information to the NFC tag.",
+    ordered: true,
     bullets: [
       "Select Write.",
-      "Hold your phone near the NFC tag."
-       "Tap Approach when prompted.",
-       "A confirmation will appear once the tag is successfully written.",
+      "Hold your phone near the NFC tag.",
+      "Tap Approach when prompted.",
+      "A confirmation will appear once the tag is successfully written."
     ],
     tip: "",
-    image: [
-       "./assets/steps/image_7.jpeg",
-       "./assets/steps/image_8.jpeg",
-    ],
-    youtubeId: "" // Example second step video
-  },
+    youtubeId: "",
+    images: [
+      "./assets/steps/image_7.jpeg",
+      "./assets/steps/image_8.jpeg"
+    ]
+  }
 ];
