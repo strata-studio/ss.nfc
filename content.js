@@ -7,11 +7,11 @@
 
 const SITE_CONFIG = {
   brandName: "STRATA",
-  logoPath: "./assets/brand/logo.png",
+  logoPath: "./assets/brand/logo.jpg",
   defaultTheme: "light", // "light" or "dark"
   badgeText: "NFC Customization Guide",
-  pageTitle: "Customize Your Strata Product",
-  pageSubtitle: "Follow these 10 quick steps to assemble and personalize your piece.",
+  pageTitle: "Customize Your Strata NFC Tags",
+  pageSubtitle: "Follow these quick steps to assemble and personalize your piece.",
 
   // Optional full walkthrough video shown above Step 1 (set "" to hide)
   overviewVideoId: "",
@@ -27,7 +27,7 @@ const SITE_CONFIG = {
 
 const STEPS = [
   {
-    title: "Unbox & Check All Parts",
+    title: "Application Installation",
     description: "Lay out every 3D-printed piece and accessory on a clean, flat surface before starting.",
     bullets: [
       "Verify all printed parts and connectors are included",
