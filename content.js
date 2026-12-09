@@ -6,7 +6,7 @@
    ========================================================= */
 
 const SITE_CONFIG = {
-  brandName: "STRATA",
+  brandName: "stratastudio.in",
   logoPath: "./assets/brand/logo.jpg",
   defaultTheme: "dark", // "light" or "dark"
   badgeText: "",
