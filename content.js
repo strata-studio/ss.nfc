@@ -9,12 +9,12 @@ const SITE_CONFIG = {
   brandName: "STRATA",
   logoPath: "./assets/brand/logo.jpg",
   defaultTheme: "dark", // "light" or "dark"
-  badgeText: "NFC Customization Guide",
-  pageTitle: "Customize Your Strata NFC Tags",
+  badgeText: "",
+  pageTitle: "NFC Customization Guide",
   pageSubtitle: "Follow these quick steps to assemble and personalize your piece.",
 
   // Optional full walkthrough video shown above Step 1 (set "" to hide)
-  overviewVideoId: "",
+  overviewVideoId: "ABC",
   overviewVideoLabel: "Watch Full Walkthrough",
 
   // Help / Support Footer
