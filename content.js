@@ -33,7 +33,7 @@ const SITE_CONFIG = {
     },
     {
       label: "Instagram ↗",
-      url: "https://instagram.com/bystrata.studio"
+      url: "https://instagram.com/stratastudio.in"
     }
   ]
 };
