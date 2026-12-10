@@ -3,51 +3,56 @@
    ========================================================= */
 :root {
   /* Layout & Spacing */
-  --page-max-width: 480px;     /* Best mobile width (420px–560px) */
-  --card-gap: 18px;            /* Space between step cards */
+  --page-max-width: 480px;     /* Mobile width (420px–560px) */
+  --card-gap: 16px;            /* Space between step cards */
   --card-padding: 18px;        /* Inner padding of each card */
   --card-radius: 16px;         /* Corner roundness */
 
   /* Typography Sizes */
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --size-brand: 18px;
+  --size-brand: 16px;
   --size-title: 22px;          /* Main page heading */
-  --size-step-title: 18px;     /* Individual step heading */
-  --size-body: 15px;           /* Instructions text */
+  --size-step-title: 17px;     /* Individual step heading */
+  --size-body: 14.5px;         /* Instructions text */
   --size-small: 13px;
 
   /* Photo, Logo & Watermark Sizing */
   --photo-radius: 12px;
-  --multi-photo-cols: 2;       /* 2 = side-by-side grid, 1 = stacked */
-  --logo-height: 32px;
+  --logo-height: 28px;
   --watermark-opacity: 0.12;   /* Subtle 10%–20% range: try 0.10 to 0.20 */
-  --watermark-size: 280px;     /* Width of the background logo watermark */
+  --watermark-size: 280px;     /* Width of background logo watermark */
 
   /* Light Theme Colors (Monochrome Strata Palette) */
-  --bg: #f6f6f6;
+  --bg: #f5f5f5;
   --surface: rgba(255, 255, 255, 0.90);
   --surface-solid: #ffffff;
-  --surface-alt: #f0f0f0;
+  --surface-alt: #efefef;
   --text: #111111;
   --text-muted: #555555;
-  --border: #e4e4e4;
+  --border: #e3e3e3;
   --accent: #111111;
   --accent-text: #ffffff;
+  --pill-bg: #eaeaea;
+  --pill-border: #d4d4d4;
+  --warn-bg: rgba(17, 17, 17, 0.05);
   --watermark-blend: multiply;
 }
 
 /* Dark Theme */
 [data-theme="dark"] {
-  --bg: #0c0c0c;
-  --surface: rgba(23, 23, 23, 0.88);
-  --surface-solid: #171717;
-  --surface-alt: #222222;
+  --bg: #0a0a0a;
+  --surface: rgba(22, 22, 22, 0.88);
+  --surface-solid: #161616;
+  --surface-alt: #212121;
   --text: #f5f5f5;
   --text-muted: #a3a3a3;
-  --border: #2b2b2b;
+  --border: #2a2a2a;
   --accent: #ffffff;
-  --accent-text: #0c0c0c;
-  --watermark-blend: screen;   /* Hides black JPEG edges cleanly on dark bg */
+  --accent-text: #0a0a0a;
+  --pill-bg: #262626;
+  --pill-border: #3a3a3a;
+  --warn-bg: rgba(255, 255, 255, 0.06);
+  --watermark-blend: screen;
 }
 
 /* =========================================================
@@ -68,7 +73,7 @@ body {
   min-height: 100vh;
 }
 
-/* Subtle Centered Background Logo Watermark */
+/* Subtle Centered Watermark with Feathered Radial Mask */
 .bg-watermark {
   position: fixed;
   inset: 0;
@@ -85,6 +90,8 @@ body {
   height: auto;
   opacity: var(--watermark-opacity);
   mix-blend-mode: var(--watermark-blend);
+  -webkit-mask-image: radial-gradient(circle, #000 45%, transparent 74%);
+  mask-image: radial-gradient(circle, #000 45%, transparent 74%);
   user-select: none;
 }
 
@@ -100,19 +107,21 @@ body {
   padding: 0 16px 56px;
 }
 
-/* Sticky Top Navigation & Progress */
+/* Slim Sticky Top Header */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--surface-solid);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
 .topbar-inner {
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: 12px 16px 8px;
+  padding: 10px 16px;
 }
 
 .brand-row {
@@ -120,12 +129,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 8px;
 }
 
 .brand-id {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .brand-logo {
@@ -139,19 +149,19 @@ body {
 .brand-fallback {
   width: var(--logo-height);
   height: var(--logo-height);
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--accent);
   color: var(--accent-text);
   display: grid;
   place-items: center;
   font-weight: 800;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .brand-name {
   font-size: var(--size-brand);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -160,42 +170,25 @@ body {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 5px 11px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
-/* Progress Bar + Quick Step Jumper */
-.progress-track {
-  height: 3px;
-  background: var(--border);
-  border-radius: 99px;
-  margin: 10px 0 8px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  transition: width 0.2s ease;
-}
-
+/* Compact Step Jumper Pills */
 .step-pills {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 4px;
   scrollbar-width: none;
 }
 .step-pills::-webkit-scrollbar { display: none; }
 
 .pill {
-  flex: 0 0 auto;
-  min-width: 30px;
+  flex: 1 0 auto;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-solid);
@@ -206,6 +199,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .pill.active {
@@ -235,7 +229,8 @@ body {
 .hero h1 {
   font-size: var(--size-title);
   line-height: 1.25;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
+  letter-spacing: -0.01em;
 }
 
 .hero p {
@@ -252,12 +247,12 @@ body {
 
 .card {
   background: var(--surface);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
   padding: var(--card-padding);
-  scroll-margin-top: 115px;
+  scroll-margin-top: 96px;
 }
 
 .card-header {
@@ -270,9 +265,10 @@ body {
 .step-badge {
   background: var(--accent);
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
-  padding: 4px 10px;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -283,14 +279,29 @@ body {
   font-weight: 700;
 }
 
-/* Text, Buttons, Lists & Tip */
+/* Inline App UI Pills */
+.ui-pill {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 0.88em;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-radius: 6px;
+  padding: 1px 6px;
+  line-height: 1.35;
+  vertical-align: baseline;
+}
+
+/* Text, Store Buttons, Lists, Tip & Warning */
 .step-desc {
   margin-bottom: 12px;
 }
 
 .step-links {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 8px;
   margin: 0 0 14px;
 }
@@ -299,13 +310,25 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent);
-  color: var(--accent-text);
   text-decoration: none;
   font-size: var(--size-small);
   font-weight: 700;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  transition: opacity 0.15s ease;
+}
+
+.step-link-btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.step-link-btn:active {
+  opacity: 0.85;
 }
 
 .step-list-heading {
@@ -324,28 +347,64 @@ body {
 
 .step-bullets li,
 .step-ordered li {
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .step-tip {
   background: var(--surface-alt);
+  border-left: 3px solid var(--text-muted);
+  padding: 10px 12px;
+  border-radius: 0 8px 8px 0;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.step-tip strong {
+  color: var(--text);
+}
+
+.step-warning {
+  background: var(--warn-bg);
+  border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   padding: 10px 12px;
   border-radius: 0 8px 8px 0;
   font-size: var(--size-small);
+  color: var(--text);
   margin-bottom: 12px;
 }
 
-/* Bottom Photo Grid (Supports 1 or Multiple Screenshots Without Cropping) */
-.photo-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
+.step-warning strong {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  margin-right: 4px;
+}
+
+/* Bottom Screenshot Area (Single Full-Width OR Horizontal Swipe Strip) */
+.photo-section {
   margin-top: 14px;
 }
 
-.photo-grid.multi {
-  grid-template-columns: repeat(var(--multi-photo-cols), 1fr);
+.photo-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.photo-strip::-webkit-scrollbar { display: none; }
+
+.photo-slide {
+  flex: 0 0 84%;
+  scroll-snap-align: start;
+}
+
+.photo-section.single .photo-slide {
+  flex: 0 0 100%;
 }
 
 .photo-box {
@@ -366,7 +425,7 @@ body {
 
 .photo-placeholder {
   width: 100%;
-  min-height: 140px;
+  min-height: 150px;
   display: grid;
   place-items: center;
   text-align: center;
@@ -379,15 +438,56 @@ body {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  background: rgba(0, 0, 0, 0.72);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.74);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 600;
   padding: 4px 8px;
   border-radius: 6px;
 }
 
-/* YouTube Player Card */
+.photo-caption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Swipe Strip Dots & Counter */
+.strip-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 0 2px;
+}
+
+.strip-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.strip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.strip-dot.active {
+  width: 18px;
+  background: var(--accent);
+}
+
+.strip-counter {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* YouTube Player Card (Optional) */
 .video-wrap {
   margin-top: 12px;
   border: 1px solid var(--border);
@@ -461,64 +561,73 @@ body {
   white-space: nowrap;
 }
 
-/* Footer (Hidden when showSupportFooter is false) */
-.footer {
-  margin-top: 28px;
-  padding: 20px;
-  text-align: center;
+/* Minimal Help Bar (Hidden while showSupportFooter is false) */
+.help-bar {
+  margin-top: 22px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-}
-
-.footer p {
+  border-radius: 12px;
   font-size: var(--size-small);
   color: var(--text-muted);
-  margin-bottom: 12px;
 }
 
 .help-links {
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.help-btn {
-  display: inline-block;
-  text-decoration: none;
-  background: var(--accent);
-  color: var(--accent-text);
-  font-size: var(--size-small);
+.help-link {
+  color: var(--text);
   font-weight: 700;
-  padding: 9px 16px;
-  border-radius: 999px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1px;
 }
 
-/* Fullscreen Photo Zoom Lightbox */
+/* Fullscreen Gallery Lightbox */
 .lightbox {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.92);
+  background: rgba(0, 0, 0, 0.94);
   display: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 56px 16px 24px;
 }
 
 .lightbox.open { display: flex; }
 
+.lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 520px;
+  flex: 1;
+  min-height: 0;
+}
+
 .lightbox img {
   max-width: 100%;
-  max-height: 88vh;
+  max-height: 76vh;
   border-radius: 10px;
+  object-fit: contain;
 }
 
 .lightbox-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 14px;
+  right: 14px;
   background: #ffffff;
   color: #111111;
   border: none;
@@ -528,4 +637,36 @@ body {
   font-size: 20px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(17, 17, 17, 0.8);
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.lightbox-prev { left: 6px; }
+.lightbox-next { right: 6px; }
+
+.lightbox-footer {
+  margin-top: 12px;
+  text-align: center;
+  color: #e5e5e5;
+  font-size: 13px;
+}
+
+.lightbox-count {
+  font-size: 11px;
+  color: #a3a3a3;
+  margin-top: 4px;
 }
