@@ -8,6 +8,8 @@
 
 const SITE_CONFIG = {
   brandName: "STRATA",
+  siteDomain: "stratastudio.in",
+  siteUrl: "https://stratastudio.in",
   logoPath: "./assets/brand/logo.webp",
   defaultTheme: "dark", // "dark" or "light"
   badgeText: "",
@@ -21,12 +23,18 @@ const SITE_CONFIG = {
   overviewVideoId: "",
   overviewVideoLabel: "Watch Full Walkthrough",
 
-  // Need Help Bar — hidden for now (set true anytime to show it)
-  showSupportFooter: false,
-  supportHeading: "Need help?",
+  // Need Support? Footer (Replace 910000000000 with your real WhatsApp number)
+  showSupportFooter: true,
+  supportHeading: "Need Support?",
   supportLinks: [
-    { label: "WhatsApp", url: "https://wa.me/910000000000" },
-    { label: "Instagram", url: "https://instagram.com/yourhandle" }
+    {
+      label: "WhatsApp ↗",
+      url: "https://wa.me/910000000000?text=Hello%2C%20I%20need%20help."
+    },
+    {
+      label: "Instagram ↗",
+      url: "https://instagram.com/yourhandle"
+    }
   ]
 };
 
@@ -56,7 +64,7 @@ const STEPS = [
     warning: "",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_1.webp", caption: "Read your tag inside NFC Tools" }
+      "./assets/steps/image_1.webp"
     ]
   },
   {
@@ -72,8 +80,8 @@ const STEPS = [
     warning: "",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_2.webp", caption: "1. Tap Write → Add a record" },
-      { src: "./assets/steps/image_3.webp", caption: "2. Choose any category" }
+      "./assets/steps/image_2.webp",
+      "./assets/steps/image_3.webp"
     ]
   },
   {
@@ -89,9 +97,9 @@ const STEPS = [
     warning: "Keep total record size within the 132-byte limit. Standard usernames and short URLs fit easily.",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_4.webp", caption: "1. Select your platform" },
-      { src: "./assets/steps/image_5.webp", caption: "2. Enter username without @" },
-      { src: "./assets/steps/image_6.webp", caption: "3. Check record & byte size" }
+      "./assets/steps/image_4.webp",
+      "./assets/steps/image_5.webp",
+      "./assets/steps/image_6.webp"
     ]
   },
   {
@@ -107,8 +115,8 @@ const STEPS = [
     warning: "Do not tap \"Lock tag\" in NFC Tools — locking is permanent and prevents rewriting your piece later.",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_7.webp", caption: "1. Tap Write & hold near tag" },
-      { src: "./assets/steps/image_8.webp", caption: "2. Write complete confirmation" }
+      "./assets/steps/image_7.webp",
+      "./assets/steps/image_8.webp"
     ]
   }
 ];
