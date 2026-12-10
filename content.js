@@ -7,7 +7,7 @@
    ========================================================= */
 
 const SITE_CONFIG = {
-  brandName: "STRATA",
+  brandName: "STRATASTUDIO",
   siteDomain: "stratastudio.in",
   siteUrl: "https://stratastudio.in",
   logoPath: "./assets/brand/logo.webp",
@@ -29,11 +29,11 @@ const SITE_CONFIG = {
   supportLinks: [
     {
       label: "WhatsApp ↗",
-      url: "https://wa.me/910000000000?text=Hello%2C%20I%20need%20help."
+      url: "https://wa.me/8767705050?text=Hello%2C%20I%20need%20help."
     },
     {
       label: "Instagram ↗",
-      url: "https://instagram.com/yourhandle"
+      url: "https://instagram.com/bystrata.studio"
     }
   ]
 };
