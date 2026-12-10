@@ -8,8 +8,8 @@
 
 const SITE_CONFIG = {
   brandName: "STRATA",
-  logoPath: "./assets/brand/logo.jpg", // Transparent .png or .webp blends cleanest
-  defaultTheme: "dark",                // "dark" or "light"
+  logoPath: "./assets/brand/logo.webp",
+  defaultTheme: "dark", // "dark" or "light"
   badgeText: "",
   pageTitle: "NFC Customization Guide",
   pageSubtitle: "Follow these 4 quick steps to customize your piece.",
@@ -21,7 +21,7 @@ const SITE_CONFIG = {
   overviewVideoId: "",
   overviewVideoLabel: "Watch Full Walkthrough",
 
-  // Need Help Bar — kept hidden for now (set true anytime to show it)
+  // Need Help Bar — hidden for now (set true anytime to show it)
   showSupportFooter: false,
   supportHeading: "Need help?",
   supportLinks: [
@@ -56,7 +56,7 @@ const STEPS = [
     warning: "",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_1.jpeg", caption: "Read your tag inside NFC Tools" }
+      { src: "./assets/steps/image_1.webp", caption: "Read your tag inside NFC Tools" }
     ]
   },
   {
@@ -72,8 +72,8 @@ const STEPS = [
     warning: "",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_2.jpeg", caption: "1. Tap Write → Add a record" },
-      { src: "./assets/steps/image_3.jpeg", caption: "2. Choose any category" }
+      { src: "./assets/steps/image_2.webp", caption: "1. Tap Write → Add a record" },
+      { src: "./assets/steps/image_3.webp", caption: "2. Choose any category" }
     ]
   },
   {
@@ -89,9 +89,9 @@ const STEPS = [
     warning: "Keep total record size within the 132-byte limit. Standard usernames and short URLs fit easily.",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_4.jpeg", caption: "1. Select your platform" },
-      { src: "./assets/steps/image_5.jpeg", caption: "2. Enter username without @" },
-      { src: "./assets/steps/image_6.jpeg", caption: "3. Check record & byte size" }
+      { src: "./assets/steps/image_4.webp", caption: "1. Select your platform" },
+      { src: "./assets/steps/image_5.webp", caption: "2. Enter username without @" },
+      { src: "./assets/steps/image_6.webp", caption: "3. Check record & byte size" }
     ]
   },
   {
@@ -107,8 +107,8 @@ const STEPS = [
     warning: "Do not tap \"Lock tag\" in NFC Tools — locking is permanent and prevents rewriting your piece later.",
     youtubeId: "",
     images: [
-      { src: "./assets/steps/image_7.jpeg", caption: "1. Tap Write & hold near tag" },
-      { src: "./assets/steps/image_8.jpeg", caption: "2. Write complete confirmation" }
+      { src: "./assets/steps/image_7.webp", caption: "1. Tap Write & hold near tag" },
+      { src: "./assets/steps/image_8.webp", caption: "2. Write complete confirmation" }
     ]
   }
 ];
