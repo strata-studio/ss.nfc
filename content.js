@@ -29,7 +29,7 @@ const SITE_CONFIG = {
   supportLinks: [
     {
       label: "WhatsApp ↗",
-      url: "https://wa.me/8767705050?text=Hello%2C%20I%20need%20help."
+      url: "https://wa.me/918767705050?text=Hello%2C%20I%20need%20help."
     },
     {
       label: "Instagram ↗",
