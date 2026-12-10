@@ -5,25 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STRATA — NFC Customization Guide</title>
   <link rel="icon" type="image/webp" href="./assets/brand/logo.webp" />
-  <link rel="stylesheet" href="./theme.css?v=4" />
+  <link rel="stylesheet" href="./theme.css?v=5" />
 </head>
 <body>
 
   <!-- Subtle Background Logo Watermark -->
   <div id="bgWatermark" class="bg-watermark" aria-hidden="true"></div>
 
-  <!-- Slim Sticky Header -->
+  <!-- Sticky Header -->
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-row">
-        <div class="brand-id">
-          <img id="brandLogo" class="brand-logo" alt="Brand Logo" />
+    <!-- Dedicated Black Top Bar -->
+    <div class="brand-bar">
+      <div class="brand-bar-inner">
+        <a id="brandLink" class="brand-id" href="https://stratastudio.in" target="_blank" rel="noopener">
+          <img id="brandLogo" class="brand-logo" alt="STRATA Logo" />
           <div id="brandFallback" class="brand-fallback" style="display:none;">S</div>
-          <span id="brandName" class="brand-name">STRATA</span>
-        </div>
+          <div class="brand-text">
+            <span id="brandName" class="brand-name">STRATA</span>
+            <span id="brandDomain" class="brand-domain">stratastudio.in</span>
+          </div>
+        </a>
         <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
       </div>
-      <nav id="stepPills" class="step-pills" aria-label="Jump to step"></nav>
+    </div>
+
+    <!-- Step Jumper Bar -->
+    <div class="steps-nav-bar">
+      <div class="steps-nav-inner">
+        <nav id="stepPills" class="step-pills" aria-label="Jump to step"></nav>
+      </div>
     </div>
   </header>
 
@@ -39,11 +49,14 @@
     <!-- Steps Render Here -->
     <section id="stepsMount" class="steps-list"></section>
 
-    <!-- Optional Minimal Help Bar (Hidden when showSupportFooter is false) -->
+    <!-- Need Support? Footer -->
     <footer id="supportFooter" class="help-bar">
-      <span id="supportHeading"></span>
+      <span id="supportHeading" class="help-heading"></span>
       <div id="supportLinks" class="help-links"></div>
     </footer>
+
+    <!-- Website Domain Link -->
+    <div id="siteCredit" class="site-credit"></div>
   </main>
 
   <!-- Gallery Zoom Lightbox -->
@@ -54,14 +67,11 @@
       <img id="lightboxImg" alt="Zoomed step screenshot" />
       <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Next image">&#8250;</button>
     </div>
-    <div class="lightbox-footer">
-      <div id="lightboxCaption"></div>
-      <div id="lightboxCount" class="lightbox-count"></div>
-    </div>
+    <div id="lightboxCount" class="lightbox-count"></div>
   </div>
 
   <!-- Load Content First, Then Render -->
-  <script src="./content.js?v=4"></script>
+  <script src="./content.js?v=5"></script>
   <script>
     (function () {
       const esc = (str) =>
@@ -90,11 +100,26 @@
         applyTheme(next);
       });
 
-      // 2. Brand, Watermark & Hero Setup
+      // 2. Brand, Domain, Watermark & Hero Setup
       document.title = `${SITE_CONFIG.brandName} — ${SITE_CONFIG.pageTitle}`;
       document.getElementById("brandName").textContent = SITE_CONFIG.brandName;
       document.getElementById("heroTitle").textContent = SITE_CONFIG.pageTitle;
       document.getElementById("heroSubtitle").textContent = SITE_CONFIG.pageSubtitle;
+
+      const brandLink = document.getElementById("brandLink");
+      const brandDomain = document.getElementById("brandDomain");
+      const siteCredit = document.getElementById("siteCredit");
+
+      if (SITE_CONFIG.siteUrl) {
+        brandLink.href = SITE_CONFIG.siteUrl;
+      }
+      if (SITE_CONFIG.siteDomain) {
+        brandDomain.textContent = SITE_CONFIG.siteDomain;
+        siteCredit.innerHTML = `<a href="${esc(SITE_CONFIG.siteUrl || ("https://" + SITE_CONFIG.siteDomain))}" target="_blank" rel="noopener">${esc(SITE_CONFIG.siteDomain)} &#8599;</a>`;
+      } else {
+        brandDomain.style.display = "none";
+        siteCredit.style.display = "none";
+      }
 
       const badgeEl = document.getElementById("heroBadge");
       if (SITE_CONFIG.badgeText && SITE_CONFIG.badgeText.trim()) {
@@ -199,41 +224,39 @@
           ? `<div class="step-warning"><strong>Note:</strong> ${formatText(step.warning)}</div>`
           : "";
 
-        // Accepts either { src, caption } objects or plain image path strings
+        // Accepts plain string paths or { src } objects (captions intentionally omitted)
         const rawImages = step.images !== undefined ? step.images : step.image;
         const imageList = (Array.isArray(rawImages) ? rawImages : (rawImages ? [rawImages] : []))
-          .map((item) => typeof item === "string" ? { src: item, caption: "" } : item)
-          .filter((item) => item && item.src && item.src.trim() !== "");
+          .map((item) => typeof item === "string" ? item : (item && item.src ? item.src : ""))
+          .filter((src) => src && src.trim() !== "");
 
         stepGalleries[index] = imageList;
 
         let photosHTML = "";
         if (imageList.length) {
           const isSingle = imageList.length === 1;
-          const slidesHTML = imageList.map((img, i) => `
+          const slidesHTML = imageList.map((src, i) => `
             <div class="photo-slide">
               <div class="photo-box" data-step-idx="${index}" data-img-idx="${i}">
-                <img src="${esc(img.src)}" alt="Step ${num} screenshot ${i + 1}: ${esc(img.caption || step.title)}" loading="lazy"
-                     onerror="this.parentElement.innerHTML='<div class=photo-placeholder>Upload image to:<br><strong>${esc(img.src)}</strong></div>'; this.parentElement.removeAttribute('data-step-idx');" />
+                <img src="${esc(src)}" alt="Step ${num} screenshot ${i + 1}" loading="lazy"
+                     onerror="this.parentElement.innerHTML='<div class=photo-placeholder>Upload image to:<br><strong>${esc(src)}</strong></div>'; this.parentElement.removeAttribute('data-step-idx');" />
                 <span class="zoom-hint">Tap to zoom</span>
               </div>
-              ${img.caption ? `<p class="photo-caption">${esc(img.caption)}</p>` : ""}
             </div>
           `).join("");
 
-          const stripMetaHTML = !isSingle
-            ? `<div class="strip-meta">
-                 <div class="strip-dots">
-                   ${imageList.map((_, i) => `<span class="strip-dot ${i === 0 ? "active" : ""}"></span>`).join("")}
-                 </div>
+          const controlsHTML = !isSingle
+            ? `<div class="strip-controls">
+                 <button class="strip-nav strip-prev" type="button" aria-label="Previous screenshot" disabled>&#8249;</button>
                  <span class="strip-counter">Swipe &middot; 1 / ${imageList.length}</span>
+                 <button class="strip-nav strip-next" type="button" aria-label="Next screenshot">&#8250;</button>
                </div>`
             : "";
 
           photosHTML = `
             <div class="photo-section ${isSingle ? "single" : ""}">
               <div class="photo-strip" data-count="${imageList.length}">${slidesHTML}</div>
-              ${stripMetaHTML}
+              ${controlsHTML}
             </div>
           `;
         }
@@ -255,30 +278,97 @@
         stepsMount.appendChild(card);
       });
 
-      // 5. Horizontal Strip Dot & Counter Sync
+      // 5. Carousel Controls: Centered Counter, Prev/Next Buttons & Desktop Click-Drag
+      let suppressNextClick = false;
+
       document.querySelectorAll(".photo-strip").forEach((strip) => {
         const count = Number(strip.dataset.count || 1);
         if (count <= 1) return;
+
         const section = strip.closest(".photo-section");
-        const dots = Array.from(section.querySelectorAll(".strip-dot"));
         const counter = section.querySelector(".strip-counter");
+        const prevBtn = section.querySelector(".strip-prev");
+        const nextBtn = section.querySelector(".strip-next");
+        let currentIdx = 0;
+
+        function getSlideStep() {
+          const slide = strip.querySelector(".photo-slide");
+          return slide ? slide.offsetWidth + 12 : strip.clientWidth;
+        }
+
+        function updateUI(idx) {
+          currentIdx = Math.max(0, Math.min(count - 1, idx));
+          if (counter) counter.textContent = `Swipe \u00B7 ${currentIdx + 1} / ${count}`;
+          if (prevBtn) prevBtn.disabled = currentIdx === 0;
+          if (nextBtn) nextBtn.disabled = currentIdx === count - 1;
+        }
+
+        function scrollToSlide(idx) {
+          const clamped = Math.max(0, Math.min(count - 1, idx));
+          const slides = strip.querySelectorAll(".photo-slide");
+          if (slides[clamped]) {
+            const targetLeft = slides[clamped].offsetLeft - (strip.clientWidth - slides[clamped].offsetWidth) / 2;
+            strip.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+          }
+          updateUI(clamped);
+        }
+
+        prevBtn.addEventListener("click", () => scrollToSlide(currentIdx - 1));
+        nextBtn.addEventListener("click", () => scrollToSlide(currentIdx + 1));
 
         strip.addEventListener("scroll", () => {
-          const slide = strip.querySelector(".photo-slide");
-          if (!slide) return;
-          const stepWidth = slide.offsetWidth + 12;
-          const active = Math.max(0, Math.min(count - 1, Math.round(strip.scrollLeft / stepWidth)));
-          dots.forEach((d, i) => d.classList.toggle("active", i === active));
-          if (counter) counter.textContent = `Swipe \u00B7 ${active + 1} / ${count}`;
+          const stepWidth = getSlideStep();
+          if (stepWidth > 0) {
+            updateUI(Math.round(strip.scrollLeft / stepWidth));
+          }
         }, { passive: true });
+
+        // Desktop mouse click-and-drag scrolling
+        let isDown = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let moved = false;
+
+        strip.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          isDown = true;
+          moved = false;
+          startX = e.pageX;
+          startScrollLeft = strip.scrollLeft;
+          strip.classList.add("dragging");
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          if (!isDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 6) moved = true;
+          if (moved) {
+            e.preventDefault();
+            strip.scrollLeft = startScrollLeft - dx;
+          }
+        });
+
+        window.addEventListener("mouseup", () => {
+          if (!isDown) return;
+          isDown = false;
+          strip.classList.remove("dragging");
+          if (moved) {
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 120);
+            const stepWidth = getSlideStep();
+            if (stepWidth > 0) {
+              scrollToSlide(Math.round(strip.scrollLeft / stepWidth));
+            }
+          }
+        });
       });
 
-      // 6. Render or Hide Minimal Help Bar
+      // 6. Render or Hide Need Support? Footer
       const footerEl = document.getElementById("supportFooter");
       if (SITE_CONFIG.showSupportFooter && SITE_CONFIG.supportLinks && SITE_CONFIG.supportLinks.length) {
-        document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading || "Need help?";
+        document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading || "Need Support?";
         document.getElementById("supportLinks").innerHTML = SITE_CONFIG.supportLinks
-          .map((item) => `<a class="help-link" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a>`)
+          .map((item, idx) => `<a class="help-btn ${idx === 0 ? "primary" : ""}" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a>`)
           .join("");
       } else {
         footerEl.style.display = "none";
@@ -287,7 +377,6 @@
       // 7. Gallery Lightbox + Inline YouTube Player
       const lb = document.getElementById("lightbox");
       const lbImg = document.getElementById("lightboxImg");
-      const lbCaption = document.getElementById("lightboxCaption");
       const lbCount = document.getElementById("lightboxCount");
       const lbPrev = document.getElementById("lightboxPrev");
       const lbNext = document.getElementById("lightboxNext");
@@ -295,10 +384,9 @@
       let activePhotoIndex = 0;
 
       function renderLightbox() {
-        const item = activeGallery[activePhotoIndex];
-        if (!item) return;
-        lbImg.src = item.src;
-        lbCaption.textContent = item.caption || "";
+        const src = activeGallery[activePhotoIndex];
+        if (!src) return;
+        lbImg.src = src;
         const multi = activeGallery.length > 1;
         lbPrev.style.display = multi ? "grid" : "none";
         lbNext.style.display = multi ? "grid" : "none";
@@ -312,6 +400,8 @@
       }
 
       document.addEventListener("click", (e) => {
+        if (suppressNextClick) return;
+
         const stage = e.target.closest(".video-stage");
         if (stage && stage.dataset.ytId) {
           const id = stage.dataset.ytId;
@@ -364,7 +454,7 @@
       window.addEventListener("scroll", () => {
         let activeIndex = 0;
         cards.forEach((card, i) => {
-          if (card.getBoundingClientRect().top <= 140) activeIndex = i;
+          if (card.getBoundingClientRect().top <= 160) activeIndex = i;
         });
         pills.forEach((p, i) => p.classList.toggle("active", i === activeIndex));
       }, { passive: true });
