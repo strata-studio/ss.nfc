@@ -14,57 +14,54 @@
    STRATA DESIGN CONTROL PANEL — Tweak sizes & colors here
    ========================================================= */
 :root {
-  /* Layout & Spacing */
-  --page-max-width: 480px;     /* Mobile width (420px–560px) */
-  --card-gap: 16px;            /* Space between step cards */
-  --card-padding: 18px;        /* Inner padding of each card */
-  --card-radius: 16px;         /* Corner roundness */
+  /* Layout & Sizing */
+  --page-max-width: 480px;     /* Optimal mobile/web reading width */
+  --card-gap: 16px;            /* Gap between cards in View All mode */
+  --card-padding: 20px;
+  --card-radius: 16px;
+  --thumb-width: 75%;          /* Screenshot thumbnail width (75% centered) */
+  --photo-radius: 12px;
+  --logo-height: 30px;
+
+  /* Background Logo Watermark */
+  --watermark-opacity: 0.12;   /* Subtle 10%–20% range: try 0.10 to 0.20 */
+  --watermark-size: 280px;
 
   /* Typography */
   --font-brand: "stratastudio", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: "stratastudio", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --size-brand: 16px;
-  --size-title: 22px;          /* Main page heading */
-  --size-step-title: 17px;     /* Individual step heading */
-  --size-body: 14.5px;         /* Instructions text */
+  --size-title: 22px;
+  --size-step-title: 18px;
+  --size-body: 14.5px;
   --size-small: 13px;
-
-  /* Photo, Logo & Watermark Sizing */
-  --photo-radius: 12px;
-  --logo-height: 30px;
-  --watermark-opacity: 0.12;   /* Subtle 10%–20% range: try 0.10 to 0.20 */
-  --watermark-size: 280px;     /* Width of background logo watermark */
 
   /* Light Theme Colors (Monochrome Strata Palette) */
   --bg: #f5f5f5;
   --surface: rgba(255, 255, 255, 0.92);
   --surface-solid: #ffffff;
-  --surface-alt: #efefef;
+  --surface-alt: #eeeeee;
   --text: #111111;
-  --text-muted: #555555;
-  --border: #e3e3e3;
+  --text-muted: #5a5a5a;
+  --border: #e2e2e2;
+  --rail-line: #d8d8d8;
   --accent: #111111;
   --accent-text: #ffffff;
-  --pill-bg: #eaeaea;
-  --pill-border: #d4d4d4;
-  --warn-bg: rgba(17, 17, 17, 0.05);
   --watermark-blend: multiply;
 }
 
 /* Dark Theme */
 [data-theme="dark"] {
   --bg: #0a0a0a;
-  --surface: rgba(22, 22, 22, 0.88);
-  --surface-solid: #161616;
-  --surface-alt: #212121;
+  --surface: rgba(20, 20, 20, 0.88);
+  --surface-solid: #141414;
+  --surface-alt: #1f1f1f;
   --text: #f5f5f5;
-  --text-muted: #a3a3a3;
-  --border: #2a2a2a;
+  --text-muted: #a1a1a1;
+  --border: #292929;
+  --rail-line: #2e2e2e;
   --accent: #ffffff;
   --accent-text: #0a0a0a;
-  --pill-bg: #262626;
-  --pill-border: #3a3a3a;
-  --warn-bg: rgba(255, 255, 255, 0.06);
   --watermark-blend: screen;
 }
 
@@ -120,14 +117,15 @@ body {
   padding: 0 16px 48px;
 }
 
-/* Sticky Header Wrapper */
+/* =========================================================
+   STICKY HEADER: SOLID BLACK BRAND BAR + SLIM STEPPER BAR
+   ========================================================= */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 40;
 }
 
-/* Dedicated Solid Black Top Bar (Logo, Name, Domain & Theme Toggle) */
 .brand-bar {
   background: #000000;
   color: #ffffff;
@@ -213,83 +211,107 @@ body {
   border-color: #525252;
 }
 
-/* Secondary Bar for Step Jumper Pills */
-.steps-nav-bar {
+/* Slim 4-Segment Progress Strip + View All Toggle */
+.stepper-bar {
   background: var(--surface);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
 
-.steps-nav-inner {
+.stepper-inner {
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: 8px 16px;
+  padding: 9px 16px 10px;
 }
 
-.step-pills {
+.stepper-meta {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
 }
-.step-pills::-webkit-scrollbar { display: none; }
 
-.pill {
-  flex: 1 0 auto;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-solid);
-  color: var(--text-muted);
+.stepper-label {
   font-size: 12px;
   font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+}
+
+.mode-btn {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.pill.active {
+.mode-btn:hover,
+.mode-btn.active {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
 }
 
-/* Intro Hero */
-.hero {
-  padding: 20px 2px 16px;
+.progress-segments {
+  display: grid;
+  gap: 6px;
 }
 
-.hero-tag {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 4px 10px;
+.segment-btn {
+  height: 5px;
+  border: none;
   border-radius: 999px;
-  background: var(--surface-alt);
-  color: var(--text-muted);
-  margin-bottom: 10px;
+  background: var(--border);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.segment-btn.done {
+  background: var(--accent);
+  opacity: 0.45;
+}
+
+.segment-btn.current {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.segment-btn:hover {
+  opacity: 0.85;
+}
+
+/* =========================================================
+   INTRO HERO
+   ========================================================= */
+.hero {
+  padding: 18px 2px 14px;
 }
 
 .hero h1 {
   font-family: var(--font-brand);
   font-size: var(--size-title);
   line-height: 1.25;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   letter-spacing: -0.01em;
 }
 
 .hero p {
   color: var(--text-muted);
-  font-size: var(--size-body);
+  font-size: var(--size-small);
 }
 
-/* Step Cards */
+/* =========================================================
+   STEP CARDS (FOCUS MODE & VIEW ALL MODE)
+   ========================================================= */
 .steps-list {
   display: flex;
   flex-direction: column;
@@ -303,7 +325,17 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
   padding: var(--card-padding);
-  scroll-margin-top: 112px;
+  scroll-margin-top: 118px;
+  animation: cardFade 0.22s ease;
+}
+
+.card.hidden {
+  display: none;
+}
+
+@keyframes cardFade {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .card-header {
@@ -318,8 +350,8 @@ body {
   color: var(--accent-text);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  padding: 4px 9px;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -331,31 +363,23 @@ body {
   font-weight: 700;
 }
 
-/* Inline App UI Pills */
-.ui-pill {
-  display: inline-block;
-  font-family: inherit;
-  font-size: 0.88em;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--pill-bg);
-  border: 1px solid var(--pill-border);
-  border-radius: 6px;
-  padding: 1px 6px;
-  line-height: 1.35;
-  vertical-align: baseline;
-}
-
-/* Text, Store Buttons, Lists, Tip & Warning */
 .step-desc {
-  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  margin-bottom: 14px;
 }
 
+.step-desc strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Store Download Buttons (Step 1) */
 .step-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
 
 .step-link-btn {
@@ -383,60 +407,160 @@ body {
   opacity: 0.85;
 }
 
+/* =========================================================
+   CLEAN NUMBERED RAIL + IMAGE-SYNCED HIGHLIGHTING
+   ========================================================= */
 .step-list-heading {
-  font-size: var(--size-small);
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-
-.step-bullets,
-.step-ordered {
-  padding-left: 20px;
-  margin-bottom: 12px;
-  color: var(--text-muted);
-}
-
-.step-bullets li,
-.step-ordered li {
-  margin-bottom: 6px;
-}
-
-.step-tip {
-  background: var(--surface-alt);
-  border-left: 3px solid var(--text-muted);
-  padding: 10px 12px;
-  border-radius: 0 8px 8px 0;
-  font-size: var(--size-small);
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
-
-.step-tip strong {
-  color: var(--text);
-}
-
-.step-warning {
-  background: var(--warn-bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  padding: 10px 12px;
-  border-radius: 0 8px 8px 0;
-  font-size: var(--size-small);
-  color: var(--text);
-  margin-bottom: 12px;
-}
-
-.step-warning strong {
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  margin-right: 4px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
 }
 
-/* Bottom Screenshot Area (Single Full-Width OR Swipe/Click Carousel) */
+.rail-list {
+  list-style: none;
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.rail-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 13px;
+  transition: opacity 0.2s ease;
+}
+
+.rail-item:last-child {
+  padding-bottom: 0;
+}
+
+/* 1px vertical hairline connecting step numbers */
+.rail-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 23px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--rail-line);
+}
+
+.rail-num {
+  flex: 0 0 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.rail-text {
+  color: var(--text-muted);
+  font-size: var(--size-body);
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+
+.rail-text strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Synced mode (only on multi-image steps) */
+.rail-list.synced .rail-item {
+  cursor: pointer;
+  opacity: 0.48;
+}
+
+.rail-list.synced .rail-item:hover {
+  opacity: 0.82;
+}
+
+.rail-list.synced .rail-item.active {
+  opacity: 1;
+}
+
+.rail-list.synced .rail-item.active .rail-num {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.rail-list.synced .rail-item.active .rail-text {
+  color: var(--text);
+}
+
+/* Single-image steps keep uniform clean contrast */
+.rail-list:not(.synced) .rail-text {
+  color: var(--text);
+}
+
+/* =========================================================
+   LIGHTWEIGHT DISCLOSURE NOTES (TIP / WARNING)
+   ========================================================= */
+.disclosure {
+  margin: 4px 0 14px;
+}
+
+.disclosure-trigger {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+  transition: color 0.15s ease;
+}
+
+.disclosure-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure-trigger:hover,
+.disclosure[open] .disclosure-trigger {
+  color: var(--text);
+}
+
+.disclosure-caret {
+  font-size: 10px;
+  transition: transform 0.18s ease;
+  display: inline-block;
+}
+
+.disclosure[open] .disclosure-caret {
+  transform: rotate(180deg);
+}
+
+.disclosure-body {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface-alt);
+  border-radius: 0 8px 8px 0;
+  font-size: var(--size-small);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* =========================================================
+   75% CENTERED SCREENSHOTS + DESKTOP-FRIENDLY CAROUSEL
+   ========================================================= */
 .photo-section {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .photo-strip {
@@ -445,12 +569,17 @@ body {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
+  padding: 0 12.5% 4px;
   scrollbar-width: none;
 }
 .photo-strip::-webkit-scrollbar { display: none; }
 
-/* Desktop click-and-drag cursor for multi-image strips */
+.photo-section.single .photo-strip {
+  overflow-x: visible;
+  justify-content: center;
+  padding: 0;
+}
+
 .photo-section:not(.single) .photo-strip {
   cursor: grab;
 }
@@ -462,12 +591,13 @@ body {
 }
 
 .photo-slide {
-  flex: 0 0 86%;
+  flex: 0 0 var(--thumb-width);
   scroll-snap-align: center;
 }
 
 .photo-section.single .photo-slide {
-  flex: 0 0 100%;
+  flex: 0 0 var(--thumb-width);
+  max-width: var(--thumb-width);
 }
 
 .photo-box {
@@ -511,7 +641,7 @@ body {
   border-radius: 6px;
 }
 
-/* Centered Swipe Text + Desktop-Friendly Prev/Next Arrows (Left Dots Removed) */
+/* Centered Swipe Controls (No Left Dots) */
 .strip-controls {
   display: flex;
   align-items: center;
@@ -542,7 +672,7 @@ body {
 }
 
 .strip-nav:disabled {
-  opacity: 0.3;
+  opacity: 0.28;
   cursor: default;
 }
 
@@ -554,7 +684,104 @@ body {
   min-width: 92px;
 }
 
-/* YouTube Player Card (Optional) */
+/* Focus Mode Back / Next Card Footer */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.steps-list.view-all .card-footer {
+  display: none;
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: var(--size-small);
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  transition: opacity 0.15s ease;
+}
+
+.nav-btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  margin-left: auto;
+}
+
+.nav-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+/* Completion Card */
+.done-card {
+  background: var(--surface);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: 28px 20px;
+  text-align: center;
+  animation: cardFade 0.24s ease;
+}
+
+.done-card.hidden {
+  display: none;
+}
+
+.done-check {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.done-card h2 {
+  font-family: var(--font-brand);
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+.done-card p {
+  color: var(--text-muted);
+  font-size: var(--size-small);
+  max-width: 340px;
+  margin: 0 auto 18px;
+}
+
+.done-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.done-link {
+  text-decoration: none;
+}
+
+/* Optional YouTube Player */
 .video-wrap {
   margin-top: 12px;
   border: 1px solid var(--border);
@@ -628,10 +855,12 @@ body {
   white-space: nowrap;
 }
 
-/* Need Support? Footer Bar */
+/* =========================================================
+   NEED SUPPORT? FOOTER & DOMAIN CREDIT
+   ========================================================= */
 .help-bar {
-  margin-top: 22px;
-  padding: 14px 16px;
+  margin-top: 20px;
+  padding: 13px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -690,7 +919,9 @@ body {
   color: var(--text);
 }
 
-/* Fullscreen Gallery Lightbox */
+/* =========================================================
+   FULLSCREEN FULL-ASPECT GALLERY LIGHTBOX
+   ========================================================= */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -711,14 +942,14 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   flex: 1;
   min-height: 0;
 }
 
 .lightbox img {
   max-width: 100%;
-  max-height: 78vh;
+  max-height: 80vh;
   border-radius: 10px;
   object-fit: contain;
 }
