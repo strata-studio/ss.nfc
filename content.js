@@ -1,9 +1,10 @@
 /* =========================================================
    STRATA NFC GUIDE CONTENT
    - Reorder any step by moving its { ... } block up or down.
-   - Wrap app button names in [brackets] to highlight them as UI pills.
-   - Leave youtubeId as "" if a step only needs photos.
-   - Always start local image paths with "./assets/..."
+   - Wrap app button names in **bold** (e.g., **Write**).
+   - Match each point's imgIndex (0, 1, 2) to its screenshot for live sync.
+   - Leave youtubeId as "" if a step only needs screenshots.
+   - Always start local paths with "./assets/..."
    ========================================================= */
 
 const SITE_CONFIG = {
@@ -12,9 +13,8 @@ const SITE_CONFIG = {
   siteUrl: "https://stratastudio.in",
   logoPath: "./assets/brand/logo.webp",
   defaultTheme: "dark", // "dark" or "light"
-  badgeText: "",
   pageTitle: "NFC Customization Guide",
-  pageSubtitle: "Follow these 4 quick steps to customize your piece.",
+  pageSubtitle: "4 quick steps to link your Strata piece.",
 
   // Subtle centered background logo watermark
   showWatermark: true,
@@ -23,25 +23,29 @@ const SITE_CONFIG = {
   overviewVideoId: "",
   overviewVideoLabel: "Watch Full Walkthrough",
 
+  // Completion card shown after Step 4 in Focus Mode
+  doneTitle: "You're all set",
+  doneMessage: "Close NFC Tools and tap your Strata piece against your phone to test your custom link.",
+
   // Need Support? Footer (Replace 910000000000 with your real WhatsApp number)
   showSupportFooter: true,
   supportHeading: "Need Support?",
   supportLinks: [
     {
       label: "WhatsApp ↗",
-      url: "https://wa.me/918767705050?text=Hello%2C%20I%20need%20help."
+      url: "https://wa.me/910000000000?text=Hello%2C%20I%20need%20help."
     },
     {
       label: "Instagram ↗",
-      url: "https://instagram.com/stratastudio.in"
+      url: "https://instagram.com/yourhandle"
     }
   ]
 };
 
 const STEPS = [
   {
-    title: "Install NFC Tools & Scan Tag",
-    description: "Download the free NFC Tools app on your phone to read and customize your Strata tag.",
+    title: "Install NFC Tools & Scan",
+    description: "Download the free NFC Tools app to read and customize your Strata tag.",
     links: [
       {
         label: "Google Play ↗",
@@ -54,30 +58,29 @@ const STEPS = [
         platform: "ios"
       }
     ],
-    listHeading: "After installing:",
-    ordered: true,
-    bullets: [
-      "Turn on [NFC] in your phone settings (on newer iPhones, NFC stays on automatically).",
-      "Open [NFC Tools] and hold your phone near the tag to test reading it."
+    listHeading: "After installing",
+    points: [
+      { text: "Turn on **NFC** in your phone settings (on newer iPhones, NFC stays on automatically).", imgIndex: 0 },
+      { text: "Open **NFC Tools** and hold your phone near the tag to test reading it.", imgIndex: 0 }
     ],
-    tip: "On most Android phones, the NFC sensor is near the upper back camera. On iPhone, tap the top edge of the phone.",
-    warning: "",
+    note: {
+      type: "tip",
+      label: "Where is my NFC sensor?",
+      body: "On most Android phones, the NFC sensor sits near the upper back camera. On iPhone, tap the top edge of your phone against the tag."
+    },
     youtubeId: "",
     images: [
       "./assets/steps/image_1.webp"
     ]
   },
   {
-    title: "Add a Record & Pick a Category",
-    description: "Open the [Write] tab at the top, tap [Add a record], and pick what you want your tag to open.",
-    ordered: true,
-    bullets: [
-      "Tap [Write] → [Add a record].",
-      "Choose any category (Website URL, Contact, Wi-Fi, or [Social Media]).",
-      "The example below uses [Social Media] to walk through the setup."
+    title: "Add a Record & Pick Category",
+    description: "",
+    points: [
+      { text: "Open the **Write** tab at the top and tap **Add a record**.", imgIndex: 0 },
+      { text: "Choose any category — Website URL, Contact, Wi-Fi, or **Social Media**.", imgIndex: 1 }
     ],
-    tip: "",
-    warning: "",
+    note: null,
     youtubeId: "",
     images: [
       "./assets/steps/image_2.webp",
@@ -86,15 +89,17 @@ const STEPS = [
   },
   {
     title: "Set Up Your Link",
-    description: "Select your platform and enter your details. Example below links an [Instagram] profile.",
-    ordered: true,
-    bullets: [
-      "Select [Instagram] (or whichever platform you prefer).",
-      "Enter your username without the [@] symbol, then tap [OK].",
-      "Confirm the new entry appears under the [Write] tab."
+    description: "Example below links an **Instagram** profile — the same flow works for any option.",
+    points: [
+      { text: "Select **Instagram** (or whichever platform you prefer).", imgIndex: 0 },
+      { text: "Enter your username without the **@** symbol, then tap **OK**.", imgIndex: 1 },
+      { text: "Confirm the new entry appears under the **Write** tab.", imgIndex: 2 }
     ],
-    tip: "",
-    warning: "Keep total record size within the 132-byte limit. Standard usernames and short URLs fit easily.",
+    note: {
+      type: "warn",
+      label: "Note: 132-byte limit",
+      body: "Keep total record size within the 132-byte limit. Standard usernames and short URLs fit easily."
+    },
     youtubeId: "",
     images: [
       "./assets/steps/image_4.webp",
@@ -104,15 +109,16 @@ const STEPS = [
   },
   {
     title: "Write to Tag & Test",
-    description: "Save your customized link onto your Strata NFC tag.",
-    ordered: true,
-    bullets: [
-      "Tap [Write / ... Bytes].",
-      "Hold your phone steady against the NFC tag when [Approach an NFC tag] appears.",
-      "Wait for the confirmation checkmark, then close the app and tap your piece to test it."
+    description: "",
+    points: [
+      { text: "Tap **Write / ... Bytes** and hold your phone steady near the NFC tag.", imgIndex: 0 },
+      { text: "Wait for the confirmation checkmark, then close the app and tap your piece to test it.", imgIndex: 1 }
     ],
-    tip: "",
-    warning: "Do not tap \"Lock tag\" in NFC Tools — locking is permanent and prevents rewriting your piece later.",
+    note: {
+      type: "warn",
+      label: "Important: Don't tap Lock tag",
+      body: "Avoid tapping 'Lock tag' inside NFC Tools — locking is permanent and prevents rewriting your piece later."
+    },
     youtubeId: "",
     images: [
       "./assets/steps/image_7.webp",
