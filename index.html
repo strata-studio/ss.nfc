@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STRATA — NFC Customization Guide</title>
   <link rel="icon" type="image/webp" href="./assets/brand/logo.webp" />
-  <link rel="stylesheet" href="./theme.css?v=5" />
+  <link rel="stylesheet" href="./theme.css?v=6" />
 </head>
 <body>
 
@@ -14,7 +14,7 @@
 
   <!-- Sticky Header -->
   <header class="topbar">
-    <!-- Dedicated Black Top Bar -->
+    <!-- Solid Black Top Bar -->
     <div class="brand-bar">
       <div class="brand-bar-inner">
         <a id="brandLink" class="brand-id" href="https://stratastudio.in" target="_blank" rel="noopener">
@@ -29,10 +29,14 @@
       </div>
     </div>
 
-    <!-- Step Jumper Bar -->
-    <div class="steps-nav-bar">
-      <div class="steps-nav-inner">
-        <nav id="stepPills" class="step-pills" aria-label="Jump to step"></nav>
+    <!-- Slim Stepper Progress Strip -->
+    <div class="stepper-bar">
+      <div class="stepper-inner">
+        <div class="stepper-meta">
+          <span id="stepperLabel" class="stepper-label">Step 1 of 4</span>
+          <button id="viewModeBtn" class="mode-btn" type="button">View All</button>
+        </div>
+        <div id="progressSegments" class="progress-segments" role="tablist" aria-label="Guide steps"></div>
       </div>
     </div>
   </header>
@@ -40,7 +44,6 @@
   <main class="wrap">
     <!-- Hero Intro -->
     <section class="hero">
-      <span id="heroBadge" class="hero-tag"></span>
       <h1 id="heroTitle"></h1>
       <p id="heroSubtitle"></p>
       <div id="overviewVideoMount"></div>
@@ -48,6 +51,17 @@
 
     <!-- Steps Render Here -->
     <section id="stepsMount" class="steps-list"></section>
+
+    <!-- Completion Card (Focus Mode) -->
+    <section id="doneCard" class="done-card hidden" aria-live="polite">
+      <div class="done-check" aria-hidden="true">&#10003;</div>
+      <h2 id="doneTitle">You're all set</h2>
+      <p id="doneMessage"></p>
+      <div class="done-actions">
+        <button id="reviewStepsBtn" class="nav-btn" type="button">Review Steps</button>
+        <a id="doneSiteLink" class="nav-btn primary done-link" href="https://stratastudio.in" target="_blank" rel="noopener">stratastudio.in &#8599;</a>
+      </div>
+    </section>
 
     <!-- Need Support? Footer -->
     <footer id="supportFooter" class="help-bar">
@@ -59,7 +73,7 @@
     <div id="siteCredit" class="site-credit"></div>
   </main>
 
-  <!-- Gallery Zoom Lightbox -->
+  <!-- Fullscreen Full-Aspect Gallery Lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed screenshot">
     <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close zoom">&times;</button>
     <div class="lightbox-stage">
@@ -71,7 +85,7 @@
   </div>
 
   <!-- Load Content First, Then Render -->
-  <script src="./content.js?v=5"></script>
+  <script src="./content.js?v=6"></script>
   <script>
     (function () {
       const esc = (str) =>
@@ -79,9 +93,11 @@
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         }[m]));
 
-      // Escapes text safely, then turns [Bracketed Labels] into inline UI pills
-      const formatText = (str) =>
-        esc(str).replace(/\[([^\]]+)\]/g, '<kbd class="ui-pill">$1</kbd>');
+      // Safely formats **bold** (and optional [brackets]) into clean bold text
+      const formatBold = (str) =>
+        esc(str)
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[([^\]]+)\]/g, "<strong>$1</strong>");
 
       // Detect visitor OS to highlight matching app store button
       const ua = navigator.userAgent || "";
@@ -105,27 +121,27 @@
       document.getElementById("brandName").textContent = SITE_CONFIG.brandName;
       document.getElementById("heroTitle").textContent = SITE_CONFIG.pageTitle;
       document.getElementById("heroSubtitle").textContent = SITE_CONFIG.pageSubtitle;
+      document.getElementById("doneTitle").textContent = SITE_CONFIG.doneTitle || "You're all set";
+      document.getElementById("doneMessage").textContent = SITE_CONFIG.doneMessage || "";
 
       const brandLink = document.getElementById("brandLink");
       const brandDomain = document.getElementById("brandDomain");
       const siteCredit = document.getElementById("siteCredit");
+      const doneSiteLink = document.getElementById("doneSiteLink");
 
-      if (SITE_CONFIG.siteUrl) {
-        brandLink.href = SITE_CONFIG.siteUrl;
+      const resolvedUrl = SITE_CONFIG.siteUrl || (SITE_CONFIG.siteDomain ? "https://" + SITE_CONFIG.siteDomain : "");
+      if (resolvedUrl) {
+        brandLink.href = resolvedUrl;
+        doneSiteLink.href = resolvedUrl;
       }
       if (SITE_CONFIG.siteDomain) {
         brandDomain.textContent = SITE_CONFIG.siteDomain;
-        siteCredit.innerHTML = `<a href="${esc(SITE_CONFIG.siteUrl || ("https://" + SITE_CONFIG.siteDomain))}" target="_blank" rel="noopener">${esc(SITE_CONFIG.siteDomain)} &#8599;</a>`;
+        doneSiteLink.innerHTML = `${esc(SITE_CONFIG.siteDomain)} &#8599;`;
+        siteCredit.innerHTML = `<a href="${esc(resolvedUrl)}" target="_blank" rel="noopener">${esc(SITE_CONFIG.siteDomain)} &#8599;</a>`;
       } else {
         brandDomain.style.display = "none";
         siteCredit.style.display = "none";
-      }
-
-      const badgeEl = document.getElementById("heroBadge");
-      if (SITE_CONFIG.badgeText && SITE_CONFIG.badgeText.trim()) {
-        badgeEl.textContent = SITE_CONFIG.badgeText;
-      } else {
-        badgeEl.style.display = "none";
+        doneSiteLink.style.display = "none";
       }
 
       const logoEl = document.getElementById("brandLogo");
@@ -137,7 +153,6 @@
           fallbackEl.style.display = "grid";
           fallbackEl.textContent = (SITE_CONFIG.brandName || "S")[0];
         };
-
         if (SITE_CONFIG.showWatermark !== false) {
           document.getElementById("bgWatermark").innerHTML =
             `<img src="${esc(SITE_CONFIG.logoPath)}" alt="" onerror="this.style.display='none'" />`;
@@ -147,7 +162,7 @@
         fallbackEl.style.display = "grid";
       }
 
-      // 3. YouTube Video Card Builder
+      // 3. Optional YouTube Video Builder
       function buildVideoHTML(videoId, label) {
         if (!videoId) return "";
         const safeId = encodeURIComponent(videoId.trim());
@@ -172,28 +187,54 @@
           buildVideoHTML(SITE_CONFIG.overviewVideoId, SITE_CONFIG.overviewVideoLabel);
       }
 
-      // 4. Render Steps
+      // 4. Render Steps & Progress Segments
       const stepsMount = document.getElementById("stepsMount");
-      const pillsMount = document.getElementById("stepPills");
+      const segmentsMount = document.getElementById("progressSegments");
+      const stepperLabel = document.getElementById("stepperLabel");
+      const viewModeBtn = document.getElementById("viewModeBtn");
+      const doneCard = document.getElementById("doneCard");
+      const totalSteps = STEPS.length;
       const stepGalleries = [];
+
+      segmentsMount.style.gridTemplateColumns = `repeat(${totalSteps}, 1fr)`;
 
       STEPS.forEach((step, index) => {
         const num = index + 1;
         const padded = String(num).padStart(2, "0");
 
-        const pill = document.createElement("a");
-        pill.className = "pill" + (index === 0 ? " active" : "");
-        pill.href = `#step-${num}`;
-        pill.dataset.step = num;
-        pill.textContent = `Step ${num}`;
-        pillsMount.appendChild(pill);
+        // Progress segment
+        const seg = document.createElement("button");
+        seg.type = "button";
+        seg.className = "segment-btn";
+        seg.dataset.index = index;
+        seg.setAttribute("aria-label", `Go to Step ${num}: ${step.title}`);
+        segmentsMount.appendChild(seg);
 
-        const card = document.createElement("article");
-        card.className = "card";
-        card.id = `step-${num}`;
+        // Normalize screenshots (captions omitted)
+        const rawImages = step.images !== undefined ? step.images : step.image;
+        const imageList = (Array.isArray(rawImages) ? rawImages : (rawImages ? [rawImages] : []))
+          .map((item) => typeof item === "string" ? item : (item && item.src ? item.src : ""))
+          .filter((src) => src && src.trim() !== "");
+        stepGalleries[index] = imageList;
+
+        const isMultiImage = imageList.length > 1;
+
+        // Normalize numbered rail points
+        const rawPoints = step.points || step.bullets || [];
+        const pointsList = rawPoints
+          .map((p, i) => {
+            if (typeof p === "string") {
+              return { text: p, imgIndex: isMultiImage ? Math.min(i, imageList.length - 1) : 0 };
+            }
+            return {
+              text: p.text || "",
+              imgIndex: typeof p.imgIndex === "number" ? p.imgIndex : 0
+            };
+          })
+          .filter((p) => p.text.trim() !== "");
 
         const descHTML = step.description
-          ? `<p class="step-desc">${formatText(step.description)}</p>`
+          ? `<p class="step-desc">${formatBold(step.description)}</p>`
           : "";
 
         const linksHTML = (step.links && step.links.length)
@@ -209,32 +250,36 @@
           ? `<p class="step-list-heading">${esc(step.listHeading)}</p>`
           : "";
 
-        const cleanBullets = (step.bullets || []).filter((b) => b && b.trim() !== "");
-        const listTag = step.ordered ? "ol" : "ul";
-        const listClass = step.ordered ? "step-ordered" : "step-bullets";
-        const listHTML = cleanBullets.length
-          ? `<${listTag} class="${listClass}">${cleanBullets.map((b) => `<li>${formatText(b)}</li>`).join("")}</${listTag}>`
+        const railHTML = pointsList.length
+          ? `<ol class="rail-list ${isMultiImage ? "synced" : ""}" data-step-rail="${index}">
+              ${pointsList.map((p, i) => `
+                <li class="rail-item ${isMultiImage && p.imgIndex === 0 ? "active" : ""}" data-img-index="${p.imgIndex}">
+                  <span class="rail-num">${i + 1}</span>
+                  <span class="rail-text">${formatBold(p.text)}</span>
+                </li>
+              `).join("")}
+            </ol>`
           : "";
 
-        const tipHTML = step.tip
-          ? `<div class="step-tip"><strong>Tip:</strong> ${formatText(step.tip)}</div>`
-          : "";
+        // Lightweight Disclosure Note (Tip or Warning)
+        let noteHTML = "";
+        if (step.note && step.note.body) {
+          const icon = step.note.type === "warn" ? "&#9888;" : "&#9432;";
+          noteHTML = `
+            <details class="disclosure">
+              <summary class="disclosure-trigger">
+                <span aria-hidden="true">${icon}</span>
+                <span>${esc(step.note.label || "More info")}</span>
+                <span class="disclosure-caret" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="disclosure-body">${formatBold(step.note.body)}</div>
+            </details>
+          `;
+        }
 
-        const warnHTML = step.warning
-          ? `<div class="step-warning"><strong>Note:</strong> ${formatText(step.warning)}</div>`
-          : "";
-
-        // Accepts plain string paths or { src } objects (captions intentionally omitted)
-        const rawImages = step.images !== undefined ? step.images : step.image;
-        const imageList = (Array.isArray(rawImages) ? rawImages : (rawImages ? [rawImages] : []))
-          .map((item) => typeof item === "string" ? item : (item && item.src ? item.src : ""))
-          .filter((src) => src && src.trim() !== "");
-
-        stepGalleries[index] = imageList;
-
+        // 75% Centered Screenshots (Single OR Carousel)
         let photosHTML = "";
         if (imageList.length) {
-          const isSingle = imageList.length === 1;
           const slidesHTML = imageList.map((src, i) => `
             <div class="photo-slide">
               <div class="photo-box" data-step-idx="${index}" data-img-idx="${i}">
@@ -245,7 +290,7 @@
             </div>
           `).join("");
 
-          const controlsHTML = !isSingle
+          const controlsHTML = isMultiImage
             ? `<div class="strip-controls">
                  <button class="strip-nav strip-prev" type="button" aria-label="Previous screenshot" disabled>&#8249;</button>
                  <span class="strip-counter">Swipe &middot; 1 / ${imageList.length}</span>
@@ -254,13 +299,25 @@
             : "";
 
           photosHTML = `
-            <div class="photo-section ${isSingle ? "single" : ""}">
+            <div class="photo-section ${!isMultiImage ? "single" : ""}" data-step-photos="${index}">
               <div class="photo-strip" data-count="${imageList.length}">${slidesHTML}</div>
               ${controlsHTML}
             </div>
           `;
         }
 
+        const isLast = index === totalSteps - 1;
+        const cardFooterHTML = `
+          <div class="card-footer">
+            <button class="nav-btn step-back-btn" type="button" ${index === 0 ? "disabled" : ""}>&#8592; Back</button>
+            <button class="nav-btn primary step-next-btn" type="button">${isLast ? "Finish &#10003;" : "Next Step &#8594;"}</button>
+          </div>
+        `;
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.id = `step-${num}`;
+        card.dataset.stepIndex = index;
         card.innerHTML = `
           <div class="card-header">
             <span class="step-badge">STEP ${padded}</span>
@@ -269,61 +326,188 @@
           ${descHTML}
           ${linksHTML}
           ${listHeadingHTML}
-          ${listHTML}
-          ${tipHTML}
-          ${warnHTML}
+          ${railHTML}
+          ${noteHTML}
           ${buildVideoHTML(step.youtubeId, "Watch step video")}
           ${photosHTML}
+          ${cardFooterHTML}
         `;
         stepsMount.appendChild(card);
       });
 
-      // 5. Carousel Controls: Centered Counter, Prev/Next Buttons & Desktop Click-Drag
+      // 5. Focus Mode & View All State Manager
+      let activeStep = 0;
+      let isViewAll = false;
+      let isDone = false;
+
+      const cards = Array.from(document.querySelectorAll(".card"));
+      const segments = Array.from(document.querySelectorAll(".segment-btn"));
+
+      function renderStepperUI(scrollToTop) {
+        stepsMount.classList.toggle("view-all", isViewAll);
+        viewModeBtn.textContent = isViewAll ? "Focus Mode" : "View All";
+        viewModeBtn.classList.toggle("active", isViewAll);
+
+        if (isViewAll) {
+          isDone = false;
+          doneCard.classList.add("hidden");
+          cards.forEach((c) => c.classList.remove("hidden"));
+          stepperLabel.textContent = `All ${totalSteps} Steps`;
+        } else if (isDone) {
+          cards.forEach((c) => c.classList.add("hidden"));
+          doneCard.classList.remove("hidden");
+          stepperLabel.textContent = "Complete";
+        } else {
+          doneCard.classList.add("hidden");
+          cards.forEach((c, i) => c.classList.toggle("hidden", i !== activeStep));
+          stepperLabel.textContent = `Step ${activeStep + 1} of ${totalSteps}`;
+        }
+
+        segments.forEach((seg, i) => {
+          seg.classList.remove("done", "current");
+          if (isDone) {
+            seg.classList.add("done");
+          } else if (i < activeStep) {
+            seg.classList.add("done");
+          } else if (i === activeStep) {
+            seg.classList.add("current");
+          }
+        });
+
+        if (scrollToTop) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      renderStepperUI(false);
+
+      viewModeBtn.addEventListener("click", () => {
+        isViewAll = !isViewAll;
+        if (!isViewAll && isDone) isDone = false;
+        renderStepperUI(false);
+      });
+
+      segments.forEach((seg) => {
+        seg.addEventListener("click", () => {
+          const targetIdx = Number(seg.dataset.index);
+          activeStep = targetIdx;
+          isDone = false;
+          if (isViewAll) {
+            renderStepperUI(false);
+            cards[targetIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            renderStepperUI(true);
+          }
+        });
+      });
+
+      document.getElementById("reviewStepsBtn").addEventListener("click", () => {
+        activeStep = 0;
+        isDone = false;
+        renderStepperUI(true);
+      });
+
+      stepsMount.addEventListener("click", (e) => {
+        if (e.target.closest(".step-back-btn")) {
+          if (activeStep > 0) {
+            activeStep -= 1;
+            renderStepperUI(true);
+          }
+          return;
+        }
+        if (e.target.closest(".step-next-btn")) {
+          if (activeStep < totalSteps - 1) {
+            activeStep += 1;
+            renderStepperUI(true);
+          } else {
+            isDone = true;
+            renderStepperUI(true);
+          }
+        }
+      });
+
+      // Track active segment while scrolling in View All mode
+      window.addEventListener("scroll", () => {
+        if (!isViewAll) return;
+        let current = 0;
+        cards.forEach((card, i) => {
+          if (card.getBoundingClientRect().top <= 170) current = i;
+        });
+        if (current !== activeStep) {
+          activeStep = current;
+          segments.forEach((seg, i) => {
+            seg.classList.toggle("done", i < activeStep);
+            seg.classList.toggle("current", i === activeStep);
+          });
+        }
+      }, { passive: true });
+
+      // 6. Image-Synced Rail + Desktop Click-Drag + Centered Carousel Controls
       let suppressNextClick = false;
 
-      document.querySelectorAll(".photo-strip").forEach((strip) => {
+      cards.forEach((card) => {
+        const strip = card.querySelector(".photo-strip");
+        if (!strip) return;
         const count = Number(strip.dataset.count || 1);
         if (count <= 1) return;
 
-        const section = strip.closest(".photo-section");
-        const counter = section.querySelector(".strip-counter");
-        const prevBtn = section.querySelector(".strip-prev");
-        const nextBtn = section.querySelector(".strip-next");
-        let currentIdx = 0;
+        const slides = Array.from(strip.querySelectorAll(".photo-slide"));
+        const counter = card.querySelector(".strip-counter");
+        const prevBtn = card.querySelector(".strip-prev");
+        const nextBtn = card.querySelector(".strip-next");
+        const railItems = Array.from(card.querySelectorAll(".rail-list.synced .rail-item"));
+        let currentSlide = 0;
 
-        function getSlideStep() {
-          const slide = strip.querySelector(".photo-slide");
-          return slide ? slide.offsetWidth + 12 : strip.clientWidth;
+        function syncUI(idx) {
+          currentSlide = Math.max(0, Math.min(count - 1, idx));
+          if (counter) counter.textContent = `Swipe \u00B7 ${currentSlide + 1} / ${count}`;
+          if (prevBtn) prevBtn.disabled = currentSlide === 0;
+          if (nextBtn) nextBtn.disabled = currentSlide === count - 1;
+          railItems.forEach((item) => {
+            item.classList.toggle("active", Number(item.dataset.imgIndex) === currentSlide);
+          });
         }
 
-        function updateUI(idx) {
-          currentIdx = Math.max(0, Math.min(count - 1, idx));
-          if (counter) counter.textContent = `Swipe \u00B7 ${currentIdx + 1} / ${count}`;
-          if (prevBtn) prevBtn.disabled = currentIdx === 0;
-          if (nextBtn) nextBtn.disabled = currentIdx === count - 1;
+        function getClosestSlideIndex() {
+          const stripCenter = strip.scrollLeft + strip.clientWidth / 2;
+          let closestIdx = 0;
+          let minDist = Infinity;
+          slides.forEach((s, i) => {
+            const slideCenter = s.offsetLeft + s.offsetWidth / 2;
+            const dist = Math.abs(stripCenter - slideCenter);
+            if (dist < minDist) {
+              minDist = dist;
+              closestIdx = i;
+            }
+          });
+          return closestIdx;
         }
 
         function scrollToSlide(idx) {
           const clamped = Math.max(0, Math.min(count - 1, idx));
-          const slides = strip.querySelectorAll(".photo-slide");
-          if (slides[clamped]) {
-            const targetLeft = slides[clamped].offsetLeft - (strip.clientWidth - slides[clamped].offsetWidth) / 2;
+          const targetSlide = slides[clamped];
+          if (targetSlide) {
+            const targetLeft = targetSlide.offsetLeft - (strip.clientWidth - targetSlide.offsetWidth) / 2;
             strip.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
           }
-          updateUI(clamped);
+          syncUI(clamped);
         }
 
-        prevBtn.addEventListener("click", () => scrollToSlide(currentIdx - 1));
-        nextBtn.addEventListener("click", () => scrollToSlide(currentIdx + 1));
+        // Clicking an instruction jumps the carousel straight to its matching screenshot
+        railItems.forEach((item) => {
+          item.addEventListener("click", () => {
+            scrollToSlide(Number(item.dataset.imgIndex));
+          });
+        });
+
+        prevBtn.addEventListener("click", () => scrollToSlide(currentSlide - 1));
+        nextBtn.addEventListener("click", () => scrollToSlide(currentSlide + 1));
 
         strip.addEventListener("scroll", () => {
-          const stepWidth = getSlideStep();
-          if (stepWidth > 0) {
-            updateUI(Math.round(strip.scrollLeft / stepWidth));
-          }
+          syncUI(getClosestSlideIndex());
         }, { passive: true });
 
-        // Desktop mouse click-and-drag scrolling
+        // Desktop mouse click-and-drag support
         let isDown = false;
         let startX = 0;
         let startScrollLeft = 0;
@@ -355,15 +539,12 @@
           if (moved) {
             suppressNextClick = true;
             setTimeout(() => { suppressNextClick = false; }, 120);
-            const stepWidth = getSlideStep();
-            if (stepWidth > 0) {
-              scrollToSlide(Math.round(strip.scrollLeft / stepWidth));
-            }
+            scrollToSlide(getClosestSlideIndex());
           }
         });
       });
 
-      // 6. Render or Hide Need Support? Footer
+      // 7. Need Support? Footer
       const footerEl = document.getElementById("supportFooter");
       if (SITE_CONFIG.showSupportFooter && SITE_CONFIG.supportLinks && SITE_CONFIG.supportLinks.length) {
         document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading || "Need Support?";
@@ -374,7 +555,7 @@
         footerEl.style.display = "none";
       }
 
-      // 7. Gallery Lightbox + Inline YouTube Player
+      // 8. Full-Aspect Gallery Lightbox + Inline YouTube Player
       const lb = document.getElementById("lightbox");
       const lbImg = document.getElementById("lightboxImg");
       const lbCount = document.getElementById("lightboxCount");
@@ -445,18 +626,6 @@
       lb.addEventListener("touchend", (e) => {
         const dx = e.changedTouches[0].clientX - touchStartX;
         if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
-      }, { passive: true });
-
-      // 8. Active Step Pill Highlighter on Scroll
-      const pills = Array.from(document.querySelectorAll(".pill"));
-      const cards = Array.from(document.querySelectorAll(".card"));
-
-      window.addEventListener("scroll", () => {
-        let activeIndex = 0;
-        cards.forEach((card, i) => {
-          if (card.getBoundingClientRect().top <= 160) activeIndex = i;
-        });
-        pills.forEach((p, i) => p.classList.toggle("active", i === activeIndex));
       }, { passive: true });
     })();
   </script>
