@@ -10,7 +10,7 @@
 const SITE_CONFIG = {
   brandName: "STRATASTUDIO",
   siteDomain: "stratastudio.in",
-  siteUrl: "https://stratastudio.in",
+  //siteUrl: "https://stratastudio.in",
   logoPath: "./assets/brand/logo.webp",
   defaultTheme: "dark", // "dark" or "light"
   pageTitle: "NFC Customization Guide",
