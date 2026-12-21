@@ -27,8 +27,7 @@ const SITE_CONFIG = {
   doneTitle: "You're all set",
   doneMessage: "Close NFC Tools and tap your Strata piece against your phone to test your custom link.",
 
-  // Need Support? Footer (Replace 910000000000 with your real WhatsApp number)
-  showSupportFooter: true,
+  showSupportFooter: false,
   supportHeading: "Need Support?",
   supportLinks: [
     {
