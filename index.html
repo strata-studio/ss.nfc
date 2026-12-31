@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STRATA — NFC Customization Guide</title>
   <link rel="icon" type="image/webp" href="./assets/brand/logo.webp" />
-  <link rel="stylesheet" href="./theme.css?v=6" />
+  <link rel="stylesheet" href="./theme.css?v=7" />
 </head>
 <body>
 
@@ -17,12 +17,12 @@
     <!-- Solid Black Top Bar -->
     <div class="brand-bar">
       <div class="brand-bar-inner">
-        <a id="brandLink" class="brand-id" href="https://stratastudio.in" target="_blank" rel="noopener">
+        <a id="brandLink" class="brand-id">
           <img id="brandLogo" class="brand-logo" alt="STRATA Logo" />
           <div id="brandFallback" class="brand-fallback" style="display:none;">S</div>
           <div class="brand-text">
             <span id="brandName" class="brand-name">STRATA</span>
-            <span id="brandDomain" class="brand-domain">stratastudio.in</span>
+            <span id="brandDomain" class="brand-domain"></span>
           </div>
         </a>
         <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
@@ -59,17 +59,17 @@
       <p id="doneMessage"></p>
       <div class="done-actions">
         <button id="reviewStepsBtn" class="nav-btn" type="button">Review Steps</button>
-        <a id="doneSiteLink" class="nav-btn primary done-link" href="https://stratastudio.in" target="_blank" rel="noopener">stratastudio.in &#8599;</a>
+        <a id="doneSiteLink" class="nav-btn primary done-link" target="_blank" rel="noopener"></a>
       </div>
     </section>
 
-    <!-- Need Support? Footer -->
+    <!-- Need Support? Footer (Hidden until showSupportFooter is true) -->
     <footer id="supportFooter" class="help-bar">
       <span id="supportHeading" class="help-heading"></span>
       <div id="supportLinks" class="help-links"></div>
     </footer>
 
-    <!-- Website Domain Link -->
+    <!-- Website Domain Credit (Hidden until showBottomSiteLink is true) -->
     <div id="siteCredit" class="site-credit"></div>
   </main>
 
@@ -85,7 +85,7 @@
   </div>
 
   <!-- Load Content First, Then Render -->
-  <script src="./content.js?v=6"></script>
+  <script src="./content.js?v=7"></script>
   <script>
     (function () {
       const esc = (str) =>
@@ -93,18 +93,37 @@
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
         }[m]));
 
-      // Safely formats **bold** (and optional [brackets]) into clean bold text
+      // Formats **bold** (and optional [brackets]) into clean bold text
       const formatBold = (str) =>
         esc(str)
           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
           .replace(/\[([^\]]+)\]/g, "<strong>$1</strong>");
+
+      const root = document.documentElement;
+
+      // 0. Optional Custom Font Path Override (from SITE_CONFIG.headFontFile)
+      if (SITE_CONFIG.headFontFile && SITE_CONFIG.headFontFile.trim()) {
+        const fontUrl = SITE_CONFIG.headFontFile.trim();
+        const ext = fontUrl.split(".").pop().toLowerCase();
+        const fmt = ext === "woff2" ? "woff2" : ext === "otf" ? "opentype" : ext === "woff" ? "woff" : "truetype";
+        const styleEl = document.createElement("style");
+        styleEl.textContent = `
+          @font-face {
+            font-family: "stratastudio-custom";
+            src: url("${fontUrl.replace(/"/g, '\\"')}") format("${fmt}");
+            font-style: normal;
+            font-display: swap;
+          }
+        `;
+        document.head.appendChild(styleEl);
+        root.style.setProperty("--font-brand", '"stratastudio-custom", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif');
+      }
 
       // Detect visitor OS to highlight matching app store button
       const ua = navigator.userAgent || "";
       const detectedPlatform = /iPhone|iPad|iPod/i.test(ua) ? "ios" : "android";
 
       // 1. Theme Setup
-      const root = document.documentElement;
       const themeBtn = document.getElementById("themeToggle");
       function applyTheme(mode) {
         root.setAttribute("data-theme", mode);
@@ -116,7 +135,7 @@
         applyTheme(next);
       });
 
-      // 2. Brand, Domain, Watermark & Hero Setup
+      // 2. Brand, Domain Visibility, Watermark & Hero Setup
       document.title = `${SITE_CONFIG.brandName} — ${SITE_CONFIG.pageTitle}`;
       document.getElementById("brandName").textContent = SITE_CONFIG.brandName;
       document.getElementById("heroTitle").textContent = SITE_CONFIG.pageTitle;
@@ -130,18 +149,25 @@
       const doneSiteLink = document.getElementById("doneSiteLink");
 
       const resolvedUrl = SITE_CONFIG.siteUrl || (SITE_CONFIG.siteDomain ? "https://" + SITE_CONFIG.siteDomain : "");
-      if (resolvedUrl) {
-        brandLink.href = resolvedUrl;
-        doneSiteLink.href = resolvedUrl;
-      }
-      if (SITE_CONFIG.siteDomain) {
+
+      if (SITE_CONFIG.showTopDomain && SITE_CONFIG.siteDomain) {
         brandDomain.textContent = SITE_CONFIG.siteDomain;
+        if (resolvedUrl) {
+          brandLink.href = resolvedUrl;
+          brandLink.target = "_blank";
+          brandLink.rel = "noopener";
+        }
+      } else {
+        brandDomain.style.display = "none";
+      }
+
+      if (SITE_CONFIG.showBottomSiteLink && SITE_CONFIG.siteDomain && resolvedUrl) {
+        doneSiteLink.href = resolvedUrl;
         doneSiteLink.innerHTML = `${esc(SITE_CONFIG.siteDomain)} &#8599;`;
         siteCredit.innerHTML = `<a href="${esc(resolvedUrl)}" target="_blank" rel="noopener">${esc(SITE_CONFIG.siteDomain)} &#8599;</a>`;
       } else {
-        brandDomain.style.display = "none";
-        siteCredit.style.display = "none";
         doneSiteLink.style.display = "none";
+        siteCredit.style.display = "none";
       }
 
       const logoEl = document.getElementById("brandLogo");
@@ -202,7 +228,6 @@
         const num = index + 1;
         const padded = String(num).padStart(2, "0");
 
-        // Progress segment
         const seg = document.createElement("button");
         seg.type = "button";
         seg.className = "segment-btn";
@@ -210,7 +235,6 @@
         seg.setAttribute("aria-label", `Go to Step ${num}: ${step.title}`);
         segmentsMount.appendChild(seg);
 
-        // Normalize screenshots (captions omitted)
         const rawImages = step.images !== undefined ? step.images : step.image;
         const imageList = (Array.isArray(rawImages) ? rawImages : (rawImages ? [rawImages] : []))
           .map((item) => typeof item === "string" ? item : (item && item.src ? item.src : ""))
@@ -219,7 +243,6 @@
 
         const isMultiImage = imageList.length > 1;
 
-        // Normalize numbered rail points
         const rawPoints = step.points || step.bullets || [];
         const pointsList = rawPoints
           .map((p, i) => {
@@ -261,7 +284,6 @@
             </ol>`
           : "";
 
-        // Lightweight Disclosure Note (Tip or Warning)
         let noteHTML = "";
         if (step.note && step.note.body) {
           const icon = step.note.type === "warn" ? "&#9888;" : "&#9432;";
@@ -277,7 +299,6 @@
           `;
         }
 
-        // 75% Centered Screenshots (Single OR Carousel)
         let photosHTML = "";
         if (imageList.length) {
           const slidesHTML = imageList.map((src, i) => `
@@ -426,7 +447,6 @@
         }
       });
 
-      // Track active segment while scrolling in View All mode
       window.addEventListener("scroll", () => {
         if (!isViewAll) return;
         let current = 0;
@@ -493,7 +513,6 @@
           syncUI(clamped);
         }
 
-        // Clicking an instruction jumps the carousel straight to its matching screenshot
         railItems.forEach((item) => {
           item.addEventListener("click", () => {
             scrollToSlide(Number(item.dataset.imgIndex));
@@ -507,7 +526,6 @@
           syncUI(getClosestSlideIndex());
         }, { passive: true });
 
-        // Desktop mouse click-and-drag support
         let isDown = false;
         let startX = 0;
         let startScrollLeft = 0;
@@ -544,7 +562,7 @@
         });
       });
 
-      // 7. Need Support? Footer
+      // 7. Need Support? Footer (Hidden while showSupportFooter is false)
       const footerEl = document.getElementById("supportFooter");
       if (SITE_CONFIG.showSupportFooter && SITE_CONFIG.supportLinks && SITE_CONFIG.supportLinks.length) {
         document.getElementById("supportHeading").textContent = SITE_CONFIG.supportHeading || "Need Support?";
@@ -620,7 +638,6 @@
         if (e.key === "ArrowRight") stepLightbox(1);
       });
 
-      // Touch swipe inside fullscreen lightbox
       let touchStartX = 0;
       lb.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
       lb.addEventListener("touchend", (e) => {
