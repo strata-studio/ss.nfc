@@ -10,8 +10,11 @@
 const SITE_CONFIG = {
   brandName: "STRATASTUDIO",
   siteDomain: "stratastudio.in",
-  //siteUrl: "https://stratastudio.in",
+  siteUrl: "https://stratastudio.in",
   logoPath: "./assets/brand/logo.webp",
+   
+  headFontFile: "",
+
   defaultTheme: "dark", // "dark" or "light"
   pageTitle: "NFC Customization Guide",
   pageSubtitle: "4 quick steps to link your Strata piece.",
@@ -27,16 +30,19 @@ const SITE_CONFIG = {
   doneTitle: "You're all set",
   doneMessage: "Close NFC Tools and tap your Strata piece against your phone to test your custom link.",
 
-  showSupportFooter: false,
+  showTopDomain: false,      // "stratastudio.in" subtitle under the top bar brand name
+  showSupportFooter: false,  // Bottom "Need Support?" WhatsApp & Instagram bar
+  showBottomSiteLink: false, // Bottom "stratastudio.in ↗" link & completion card website button
+
   supportHeading: "Need Support?",
   supportLinks: [
     {
       label: "WhatsApp ↗",
-      url: "https://wa.me/910000000000?text=Hello%2C%20I%20need%20help."
+      url: "https://wa.me/91XXXXXXXXXX?text=Hello%2C%20I%20need%20help."
     },
     {
       label: "Instagram ↗",
-      url: "https://instagram.com/yourhandle"
+      url: "https://instagram.com/user_id"
     }
   ]
 };
