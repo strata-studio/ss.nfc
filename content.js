@@ -30,9 +30,9 @@ const SITE_CONFIG = {
   doneTitle: "You're all set",
   doneMessage: "Close NFC Tools and tap your Strata piece against your phone to test your custom link.",
 
-  showTopDomain: false,      // "stratastudio.in" subtitle under the top bar brand name
+  showTopDomain: True,      // "stratastudio.in" subtitle under the top bar brand name
   showSupportFooter: false,  // Bottom "Need Support?" WhatsApp & Instagram bar
-  showBottomSiteLink: false, // Bottom "stratastudio.in ↗" link & completion card website button
+  showBottomSiteLink: True, // Bottom "stratastudio.in ↗" link & completion card website button
 
   supportHeading: "Need Support?",
   supportLinks: [
